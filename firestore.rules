@@ -46,9 +46,17 @@ service cloud.firestore {
     // בתי כנסת – כל גבאי רק את שלו (בלי לשנות את פרטי הכניסה)
     match /shuls/{sid} {
       allow read: if true;
-      allow create, delete: if isAdmin();
+      // גבאי חדש רושם בעצמו בית כנסת אחד (ממתין לאישור – pend), ומיד יכול לעדכן אותו
+      allow create: if isAdmin() || (signed()
+        && request.resource.data.owner == request.auth.uid && request.resource.data.pend == true
+        && request.resource.data.name is string && request.resource.data.name.size() < 120
+        && request.resource.data.login is string && request.resource.data.login.matches('g-self-[a-z0-9]+@ashreichem-israel[.]app')
+        && !exists(/databases/$(database)/documents/roles/$(request.auth.uid)));
+      allow delete: if isAdmin();
       allow update: if isAdmin() ||
-        (isGabbaiOf(sid) && request.resource.data.get('login', '') == resource.data.get('login', ''));
+        (isGabbaiOf(sid) && request.resource.data.get('login', '') == resource.data.get('login', '')
+          && request.resource.data.get('pend', false) == resource.data.get('pend', false)
+          && request.resource.data.get('owner', '') == resource.data.get('owner', ''));
     }
 
     // תמונות של בתי כנסת
@@ -140,6 +148,10 @@ service cloud.firestore {
     match /roles/{uid} {
       allow read: if signed() && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin();
+      // גבאי שרשם בעצמו בית כנסת – מקבל הרשאה רק לבית הכנסת שהוא יצר
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['role', 'sid']) && request.resource.data.role == 'gabbai'
+        && get(/databases/$(database)/documents/shuls/$(request.resource.data.sid)).data.owner == uid;
     }
     match /secrets/{doc} {
       allow read, write: if isAdmin();
