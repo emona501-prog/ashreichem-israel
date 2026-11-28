@@ -852,7 +852,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><div class=
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v155';
+const APP_V='ashreichem-v156';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -870,7 +870,7 @@ function blkShow(){if(document.getElementById('blkO'))return;const o=document.cr
   o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:inherit;color:#374151';
   o.innerHTML='<div style="font-size:3rem">⚠️</div><h2 style="margin:10px 0 6px">אירעה תקלה במערכת</h2><p style="margin:0 0 18px;line-height:1.6">מצטערים, עקב תקלה במערכת הנתונים לא התקבלו.<br>נסו שוב מאוחר יותר.</p><button style="border:0;border-radius:12px;padding:12px 26px;font-size:1rem;font-family:inherit;background:#9ca3af;color:#fff" onclick="location.reload()">נסו שוב</button><div style="margin-top:26px;font-size:.75rem;color:#9ca3af">שגיאה 503</div>';
   document.body.appendChild(o)}
-async function blkCheck(){try{const R=REAL_ROLE;if(R&&R.type==='admin'){if(U.blk){U.blk=0;saveU()}return}
+async function blkCheck(){try{const R=REAL_ROLE;if(R&&(R.type==='admin'||R.type==='gabbai')){if(U.blk){U.blk=0;saveU();const o=document.getElementById('blkO');if(o)o.remove()}return}
   const u=C.auth&&C.auth.currentUser;if(!u)return;if(!U.blk&&!U.selfReg&&!(U.myCodes&&Object.keys(U.myCodes).length))return;
   const q=await C.F.getDocs(C.F.query(col('shulReqs'),C.F.where('uid','==',u.uid)));const L=q.docs.map(d=>d.data());
   const no=L.some(x=>x.st==='no'),ok=L.some(x=>x.st==='ok'||x.st==='pend');
@@ -4155,8 +4155,8 @@ function reqsV(){
     <div style="margin-top:6px"><span class="badge">🕰️ ${(d.prayers||[]).length} זמני תפילה</span> <span class="badge">📚 ${(d.events||[]).length} שיעורים/פעילויות</span> <span class="badge gold">${new Date(r.dt).toLocaleDateString('he-IL')}</span></div>
     ${d.notes?`<div class="muted" style="margin-top:6px;white-space:pre-line">${esc(d.notes).slice(0,300)}</div>`:''}
     <div class="card hl" style="margin:8px 0 0;padding:8px 10px">🔑 קוד הגבאי: <b style="letter-spacing:2px">${esc(r.code||'')}</b>${r.self?' · <span style="color:#15693a">⚡ הגבאי כבר מחובר ומעדכן</span>':''}</div>
-    ${r.self?`<div class="btns" style="margin-top:10px"><button class="btn sm" style="background:#1fa855" onclick="selfApprove('${r.id}')">✅ אישור – להציג לציבור</button><button class="btn sec sm" onclick="go('shul',{id:'${r.sid}'})">👁️ צפייה</button>${gs[0]&&telOk(gs[0].phone)?`<button class="btn sec sm" onclick="window.open('https://wa.me/${waNum(gs[0].phone)}?text='+encodeURIComponent('שלום ${esc(gs[0].name||'').replace(/'/g,'')} 🙏 קוד הגבאי שלך באפליקציית אשריכם ישראל: *${esc(r.code||'')}*\nנכנסים דרך 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד.'))">💬 שליחת הקוד</button>`:''}<button class="btn red sm" onclick="selfReject('${r.id}')">🗑️ דחייה ומחיקה</button></div>`
-    :`<div class="btns" style="margin-top:10px"><button class="btn sm" onclick="reqApprove('${r.id}',1)">👁️ בדיקה, עריכה ואישור</button><button class="btn sec sm" onclick="reqApprove('${r.id}',0)">✅ אישור מהיר</button><button class="btn red sm" onclick="reqReject('${r.id}')">🗑️ דחייה</button></div>`}</div>`}).join('')||'<div class="empty-msg">אין בקשות ממתינות 🎉</div>'}`;
+    ${r.self?`<div class="btns" style="margin-top:10px"><button class="btn sm" style="background:#1fa855" onclick="selfApprove('${r.id}')">✅ אישור – להציג לציבור</button><button class="btn sec sm" onclick="go('shul',{id:'${r.sid}'})">👁️ צפייה</button>${gs[0]&&telOk(gs[0].phone)?`<button class="btn sec sm" onclick="window.open('https://wa.me/${waNum(gs[0].phone)}?text='+encodeURIComponent('שלום ${esc(gs[0].name||'').replace(/'/g,'')} 🙏 קוד הגבאי שלך באפליקציית אשריכם ישראל: *${esc(r.code||'')}*\nנכנסים דרך 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד.'))">💬 שליחת הקוד</button>`:''}<button class="btn red sm" onclick="selfReject('${r.id}')">🗑️ דחייה ומחיקה</button><button class="btn ghost sm" onclick="reqDrop('${r.id}')">🗂️ הסרה בלי חסימה</button></div>`
+    :`<div class="btns" style="margin-top:10px"><button class="btn sm" onclick="reqApprove('${r.id}',1)">👁️ בדיקה, עריכה ואישור</button><button class="btn sec sm" onclick="reqApprove('${r.id}',0)">✅ אישור מהיר</button><button class="btn red sm" onclick="reqReject('${r.id}')">🗑️ דחייה</button><button class="btn ghost sm" onclick="reqDrop('${r.id}')">🗂️ הסרה בלי חסימה</button></div>`}</div>`}).join('')||'<div class="empty-msg">אין בקשות ממתינות 🎉</div>'}`;
 }
 function reqApprove(rid,edit){
   const r=(S.reqs||[]).find(x=>x.id===rid);if(!r)return;reqDupClear(rid,1);
@@ -4186,6 +4186,8 @@ function reqDups(r){const k=reqKey(r),n=String(r.data&&r.data.name||'').replace(
 async function reqDupClear(rid,quiet){const r=(S.reqs||[]).find(x=>x.id===rid);if(!r)return;const D=reqDups(r);
   for(const x of D){try{await C.F.updateDoc(dref('shulReqs',x.id),{st:'dup'})}catch(e){}if(x.self&&x.sid&&x.sid!==r.sid)try{await C.F.deleteDoc(dref('shuls',x.sid))}catch(e){}}
   if(!quiet)toast('🧹 הוסרו '+D.length+' בקשות כפולות')}
+async function reqDrop(rid){const r=(S.reqs||[]).find(x=>x.id===rid);if(!r||!confirm('להסיר את הבקשה מהרשימה?\n(בלי חסימה – הגבאי ימשיך להשתמש באפליקציה כרגיל, וקוד קיים שנתתם לו לא משתנה)'))return;
+  try{if(r.self&&r.sid)await C.F.deleteDoc(dref('shuls',r.sid));await C.F.updateDoc(dref('shulReqs',rid),{st:'dup'});toast('הבקשה הוסרה');render()}catch(e){cerr(e)}}
 async function reqReject(rid){if(!confirm('לדחות?\nהגבאי יראה מעכשיו הודעת תקלה בכל כניסה לאפליקציה.'))return;try{await C.F.updateDoc(dref('shulReqs',rid),{st:'no'})}catch(e){cerr(e)}}
 async function reqDone(rid,sid,code,s){
   let rq=null;try{rq=(await C.F.getDoc(dref('shulReqs',rid))).data()}catch(e){}
