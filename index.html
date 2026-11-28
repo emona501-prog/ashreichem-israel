@@ -852,7 +852,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><div class=
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v153';
+const APP_V='ashreichem-v154';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1314,9 +1314,9 @@ async function proTrial(sid){const s=shul(sid);if(!s||!needCloud())return;if(s.p
   if(!confirm('להפעיל 3 חודשים של גרסת פרו – בחינם?\nבסוף התקופה אפשר להמשיך ב-'+PRO_PRICE+' ₪ לחודש, או להפסיק בלי כלום.'))return;
   try{await C.F.updateDoc(dref('shuls',sid),{proTrial:Date.now()});s.proTrial=Date.now();relayAdmin('req','⭐ ניסיון פרו הופעל',s.name);toast('⭐ גרסת פרו הופעלה – 3 חודשים חינם!');render();setTimeout(()=>proModal(sid),400)}catch(e){cerr(e)}}
 function proPay(sid){const s=shul(sid);modal(`<div style="text-align:center;font-size:2.4rem">⭐</div><h2 style="text-align:center;margin:4px 0">מנוי פרו – ${PRO_PRICE} ₪ לחודש</h2>
-  <p style="text-align:center">משלמים בביט או בפייבוקס למספר <b dir="ltr">${esc(S.settings.adminPhone||'054-6137202')}</b>, ושולחים לנו הודעה – ונפעיל את המנוי.</p>
+  <p style="text-align:center">משלמים בביט או בפייבוקס למספר <b dir="ltr">${esc(S.settings.adminPhone||'054-6137202')}</b>, ושולחים לנו הודעה דרך האפליקציה – ונפעיל את המנוי.</p>
   <div class="card hl" style="text-align:center">💡 תשלום שנתי מראש: <b>${PRO_PRICE*10} ₪</b> במקום ${PRO_PRICE*12} ₪ (חודשיים מתנה)</div>
-  <button class="btn" style="width:100%;background:#25d366;color:#fff" onclick="window.open('https://wa.me/${adminWa()}?text='+encodeURIComponent('שלום, שילמתי על מנוי פרו לבית הכנסת ${esc(s?s.name:'').replace(/'/g,'')} 🙏'))">💬 שילמתי – הודעה בוואטסאפ</button>`,'💳 מנוי פרו')}
+  <button class="btn" style="width:100%;background:#25d366;color:#fff" onclick="adminMsgUi(('שלום, שילמתי על מנוי פרו לבית הכנסת ${esc(s?s.name:'').replace(/'/g,'')} 🙏'))">📨 שילמתי – הודעה למנהל</button>`,'💳 מנוי פרו')}
 /* ---- מנהל: הפעלה / הארכה / ביטול ---- */
 async function proSet(sid,months){if(ROLE?.type!=='admin')return;const cur=(PRO[sid]&&PRO[sid].until)||0,base=Math.max(Date.now(),cur);
   const until=months?base+months*30.44*864e5:0;try{await C.F.setDoc(dref('config','pro'),{[sid]:{until,at:Date.now()}},{merge:true});PRO[sid]={until};toast(months?'⭐ המנוי הוארך עד '+dmy(until):'המנוי בוטל');closeModal();render()}catch(e){cerr(e)}}
@@ -1646,7 +1646,7 @@ async function adPush(id){if(ROLE?.type!=='admin'||!C.ok)return;const a=S.ads.fi
   closeModal();if(TAB==='board')render();toast('🔔 ההתראה נשלחה לכל המשתמשים, והמודעה הוקפצה למעלה')}
 function openAdQ(id,n){n=n||0;const a=S.ads.find(z=>z.id===id);if(a){go('board');setTimeout(()=>showAd(id),150);return}if(n<20)setTimeout(()=>openAdQ(id,n+1),500)}
 const LAUNCH_END=new Date(2027,1,16),launchOn=()=>new Date()<LAUNCH_END;
-function adDesign(){window.open('https://wa.me/'+adminWa()+'?text='+encodeURIComponent('שלום 🙏 אשמח שתעצבו לי מודעה לפרסום באפליקציית '+(S.settings.appName||'אשריכם ישראל')+'.\nעל מה המודעה: '))}
+function adDesign(){adminMsgUi(('שלום 🙏 אשמח שתעצבו לי מודעה לפרסום באפליקציית '+(S.settings.appName||'אשריכם ישראל')+'.\nעל מה המודעה: '))}
 function adDesignBox(){return `<div class="card" style="margin-top:8px;background:#fff8e6;border:1px dashed #c39a2f"><b>🎨 אין לכם מודעה מעוצבת?</b><div class="muted" style="font-size:.9rem">נעצב לכם מודעה מקצועית ויפה – <b>בתשלום סמלי</b>.</div><button class="btn sm" style="margin-top:8px;background:#25d366;color:#fff" onclick="adDesign()">💬 לעיצוב מודעה בוואטסאפ</button></div>`}
 const AD_DUR=[[1,'יום אחד (24 שעות)'],[3,'3 ימים'],[7,'שבוע'],[14,'שבועיים'],[30,'חודש']],AD_PDEF={1:15,3:30,7:50,14:80,30:120};
 const adPrice=d=>d===1&&launchOn()?0:+((S.settings.adPrices||{})[d]??AD_PDEF[d]);
@@ -1657,7 +1657,7 @@ function adPayModal(a){const msg=`שלום 🙏 שלחתי בקשה לפרסום
   modal(`<div style="text-align:center"><div style="font-size:3rem">💳</div><p>הבקשה נשלחה! כדי שהמודעה תפורסם, העבירו <b style="font-size:1.3rem">${a.price} ₪</b></p>
   <div class="card hl" style="text-align:center">ב<b>ביט</b> או ב<b>פייבוקס</b> למספר:<div style="font-size:1.5rem;font-weight:800;letter-spacing:1px;margin-top:4px" dir="ltr">${adPayNum()}</div><button class="btn sec sm" style="margin-top:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${adPayNum().replace(/-/g,'')}');toast('המספר הועתק 📋')">📋 העתקת המספר</button></div>
   <p class="muted" style="font-size:.9rem">אחרי ההעברה שלחו לנו הודעה (אפשר עם צילום של אישור התשלום), והמודעה תעלה אחרי האימות – למשך ${(AD_DUR.find(x=>x[0]===a.dur)||[0,a.dur+' ימים'])[1]} מרגע הפרסום.</p>
-  <button class="btn" style="width:100%;background:#25d366;color:#fff;min-height:50px" onclick="window.open('https://wa.me/'+adminWa()+'?text='+encodeURIComponent(${esc(JSON.stringify(msg))}))">💬 שליחת אישור תשלום בוואטסאפ</button></div>`,'💳 תשלום על הפרסום')}
+  <button class="btn" style="width:100%;background:#25d366;color:#fff;min-height:50px" onclick="adminMsgUi((${esc(JSON.stringify(msg))}))">📨 שליחת אישור תשלום למנהל</button></div>`,'💳 תשלום על הפרסום')}
 function adPricesEdit(){const P=S.settings.adPrices||{};modal(`<div class="muted">המחירים שהמפרסמים רואים בטופס. ${launchOn()?'<b>במבצע ההשקה יום אחד חינם</b> – המחיר של יום אחד יחול אחרי המבצע.':''}</div>${AD_DUR.map(([d,l])=>`<label class="f">${l}</label><input class="inp" type="number" min="0" inputmode="numeric" id="adp${d}" value="${P[d]??AD_PDEF[d]}">`).join('')}<button class="btn" style="width:100%;margin-top:12px" onclick="adPricesSave()">💾 שמירה</button>`,'💰 מחירי פרסום (₪)')}
 async function adPricesSave(){const P={};AD_DUR.forEach(([d])=>P[d]=Math.max(0,+$('#adp'+d).value||0));S.settings.adPrices=P;await saveConfig();closeModal();toast('✔️ המחירים נשמרו');render()}
 function adPromo(){const L=launchOn();return `<div class="adpromo"><div class="adp-t">📢 רוצים לפרסם מודעה?</div>
@@ -1682,7 +1682,7 @@ function adForm(id){const E=id?S.ads.find(z=>z.id===id):null,ed=!!E,v=k=>esc(E&&
   <label class="f">תוכן המודעה</label>${fmtBar('ax')}<textarea class="inp fmt-ta" id="ax" maxlength="600" oninput="fmtPrev('ax')">${v('text')}</textarea><div class="fmt-pv" id="ax_pv"></div>
   <label class="f">טלפון ליצירת קשר</label><input class="inp" id="ac" inputmode="tel" value="${v('contact')}">
   <label class="sp-it" style="margin-top:10px"><input type="checkbox" id="awa" ${E&&E.wa?'checked':''} onchange="$('#awaB').style.display=this.checked?'block':'none';if(this.checked&&!$('#awaP').value)$('#awaP').value=$('#ac').value"><div><b>💬 כפתור וואטסאפ למפרסם</b><div class="muted">מתאים לתרומות ולפרטים – לחיצה פותחת וואטסאפ ישר אליו</div></div></label>
-  <div id="awaB" style="display:${E&&E.wa?'block':'none'}"><div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px"><input class="inp" id="awaP" inputmode="tel" placeholder="מספר נייד" value="${v('wa')}"><select class="inp" id="awaL">${['💬 לתרומה בוואטסאפ','💬 לפרטים בוואטסאפ','💬 להרשמה בוואטסאפ','💬 להזמנה בוואטסאפ'].map(x=>`<option ${E&&E.waL===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <div id="awaB" style="display:${E&&E.wa?'block':'none'}"><div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px"><input class="inp" id="awaP" inputmode="tel" placeholder="מספר נייד" value="${v('wa')}"><select class="inp" id="awaL">${['💬 לתרומה בוואטסאפ','📨 לפרטים – הודעה למנהל','💬 להרשמה בוואטסאפ','💬 להזמנה בוואטסאפ'].map(x=>`<option ${E&&E.waL===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
   <label class="f">🖼️ תמונה / מודעה מעוצבת</label>${E&&E.img?`<div id="aimg" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><img src="${E.img}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px"><button class="btn ghost sm" onclick="window._adEd.img='';$('#aimg').remove()">🗑️ הסרת התמונה</button></div>`:''}<input type="file" accept="image/*" id="ai" class="inp">${ed?'':adDesignBox()}
   <label class="f">מתי האירוע? (המודעה תופיע בלוח השנה)</label>
   <select class="inp" id="aw" onchange="$('#awd').style.display=this.value==='date'?'block':'none';$('#awr').style.display=this.value==='rec'?'block':'none'"><option value="" ${w===''?'selected':''}>לא קשור לתאריך</option><option value="date" ${w==='date'?'selected':''}>בתאריך ושעה מסוימים</option><option value="rec" ${w==='rec'?'selected':''}>קבוע כל שבוע</option></select>
@@ -1826,7 +1826,7 @@ function codesCard(){const G=codeGroups();
   <div class="muted" style="font-size:.85rem;margin-top:6px">לחצו לרשימה המלאה ולשליחה בוואטסאפ ‹</div></div>`}
 function gabPh(s){const g=(s.gabbaim||[]).find(x=>telOk(x.phone||''));return g?g:null}
 function codeInvite(sid){const s=shul(sid),g=gabPh(s);if(!g)return toast('אין טלפון של גבאי – הוסיפו בעריכת בית הכנסת');
-  const t=`שלום ${g.name||''} 👋\nבית הכנסת "${s.name}" כבר מופיע באפליקציית *אשריכם ישראל* 🕍\n\nכדי שתוכלו לעדכן לבד את זמני התפילות, מקבלים קוד גבאי אישי:\n1️⃣ נכנסים לקישור: ${APP_URL}?v=gab\n2️⃣ לוחצים "🔑 בית הכנסת שלי כבר מופיע באפליקציה"\n3️⃣ ממלאים שם וטלפון – ותקבלו קוד 🙏\n\nבכל שאלה: 054-6137202`;
+  const t=`שלום ${g.name||''} 👋\nבית הכנסת "${s.name}" כבר מופיע באפליקציית *אשריכם ישראל* 🕍\n\nכדי שתוכלו לעדכן לבד את זמני התפילות, מקבלים קוד גבאי אישי:\n1️⃣ נכנסים לקישור: ${APP_URL}?v=gab\n2️⃣ לוחצים "🔑 בית הכנסת שלי כבר מופיע באפליקציה"\n3️⃣ ממלאים שם וטלפון – ותקבלו קוד 🙏\n\nלשאלות: ✉️ "הודעות" בתוך האפליקציה`;
   window.open('https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent(t),'_blank')}
 function codeResend(sid){const s=shul(sid),g=gabPh(s),c=codeOf(sid);if(!c)return toast('הקוד לא נטען – נסו שוב בעוד רגע');if(!g)return toast('אין טלפון של גבאי – הוסיפו בעריכת בית הכנסת');
   const t=`שלום ${g.name||''} 👋\nתזכורת – הקוד האישי שלך ל"${s.name}" באפליקציה *אשריכם ישראל*:\n\n🔑 *${c}*\n\nאיך נכנסים: פותחים את האפליקציה ← לוחצים על המפתח 🔑 למעלה ← בוחרים את בית הכנסת ← כותבים את הקוד ← "כניסה".\n${APP_URL}\n\nאחרי הכניסה אפשר לעדכן את זמני התפילות לבד. תודה רבה! 🙏`;
@@ -3380,7 +3380,8 @@ function drawEd(isNew){
   </div>`).join('')}
   <button class="btn sec sm" onclick="edAdd('events',{id:uid(),title:'',c:'שיעור תורה',d:'wk',tm:'20:00',end:'',who:'',n:''})">➕ הוספת שיעור / פעילות</button>
 
-  ${rq?`<div class="card" style="border:1.5px solid #c9a227;background:#fffbea;margin-top:14px"><h3 style="margin:0 0 6px">📜 כללי ההצטרפות</h3><div style="font-size:.88rem;line-height:1.6">${JOIN_RULES}</div></div>`+termsBox('rqT'):''}
+  ${rq?`<div class="card" style="border:1.5px solid #c9a227;background:#fffbea;margin-top:14px"><h3 style="margin:0 0 6px">📜 כללי ההצטרפות</h3><div style="font-size:.88rem;line-height:1.6">${JOIN_RULES}</div>
+    <label class="terms-ok" style="margin-top:10px"><input type="checkbox" id="rqJ"> <span><b>אני מאשר/ת שבית הכנסת עומד בתנאי ההצטרפות הנ״ל</b> *</span></label></div>`+termsBox('rqT'):''}
   <div class="btns" style="margin-top:20px;position:sticky;bottom:-26px;background:var(--card);padding:10px 0">
     <button class="btn" style="flex:1" onclick="${rq?'reqSubmit()':'saveShul()'}">${rq?'📤 שליחת הפרטים לאישור':e._fromReq?'✅ אישור והעלאה לאפליקציה':'💾 שמירה'}</button>
     ${adm&&!isNew&&shul(e.id)?`<button class="btn red" onclick="delShul('${e.id}')">מחיקת בית כנסת</button>`:''}
@@ -3427,7 +3428,7 @@ function admin(){
   <div class="card"><h3>⚙️ הגדרות</h3>
   <label class="f">שם האפליקציה</label><input class="inp" id="sn" value="${esc(S.settings.appName)}">
   <label class="f">סיסמת מנהל חדשה (רק אם רוצים להחליף)</label><input class="inp" id="sp" type="password" autocomplete="new-password" placeholder="לפחות 6 תווים">
-  <label class="f">וואטסאפ של המנהל (לקבלת בקשות פרסום)</label><input class="inp" id="sw" inputmode="tel" value="${esc(S.settings.adminPhone)}">
+  <label class="f">מספר לתשלום בביט / פייבוקס (מוצג רק במסכי תשלום)</label><input class="inp" id="sw" inputmode="tel" value="${esc(S.settings.adminPhone)}">
   <label class="f">מהירות הפס הרץ (שניות לסיבוב)</label><input class="inp" id="ss" type="number" min="10" max="90" value="${S.settings.tickerSpeed||30}">
   <button class="btn" style="margin-top:10px" onclick="saveSet()">שמירת הגדרות</button></div>
 
@@ -3602,7 +3603,7 @@ function adStatsHtml(a,sm){const o=(S.stats&&S.stats.ads||{})[a.id]||{};if(!(ROL
   return `<div class="ad-st${sm?' sm':''}"><span title="הופיעה במסך הראשי">👁️ ${o.pop||0}${sm?'':' <small>הופעות</small>'}</span><span title="נפתחה">👆 ${o.open||0}${sm?'':' <small>פתיחות</small>'}</span>${a.wa?`<span title="לחצו וואטסאפ">💬 ${o.wa||0}${sm?'':' <small>וואטסאפ</small>'}</span>`:''}${sm?'':`<button class="ad-rst" onclick="event.stopPropagation();adCntReset('${a.id}')">🔄 איפוס</button>`}</div>`}
 async function adCntReset(id){if(!confirm('לאפס את המונים של המודעה הזו ל-0?'))return;try{await C.F.setDoc(dref('stats','ads'),{[id]:{pop:0,open:0,wa:0}},{merge:true});if(S.stats&&S.stats.ads)S.stats.ads[id]={pop:0,open:0,wa:0};toast('המונים אופסו');closeModal();render()}catch(e){cerr(e)}}
 function adWaUrl(a){const ph=String(a.wa||'').replace(/\D/g,'').replace(/^0/,'972');return `https://wa.me/${ph}?text=`+encodeURIComponent(`שלום, ראיתי את המודעה "${a.title}" באפליקציית אשריכם ישראל 🙂`)}
-function adWaBtn(a,sm){if(!a.wa)return'';return `<a class="ad-wa${sm?' sm':''}" href="${adWaUrl(a)}" target="_blank" rel="noopener" onclick="event.stopPropagation();countAd('${a.id}','wa')">${esc(a.waL||'💬 לפרטים בוואטסאפ')}</a>`}
+function adWaBtn(a,sm){if(!a.wa)return'';return `<a class="ad-wa${sm?' sm':''}" href="${adWaUrl(a)}" target="_blank" rel="noopener" onclick="event.stopPropagation();countAd('${a.id}','wa')">${esc(a.waL||'📨 לפרטים – הודעה למנהל')}</a>`}
 function countView(sid){if(!C.ok||isMe())return;popAdd(sid,1,1);C.F.setDoc(dref('stats','views'),{[sid]:C.F.increment(1)},{merge:true}).catch(()=>{})}
 function loadPhotos(sid){
   if(!C.ok||C.unsub['ph_'+sid])return;const F=C.F;
@@ -3721,7 +3722,7 @@ async function sendAd(){const E=window._adEd;
   try{await C.F.addDoc(col('ads'),a)}catch(e){return cerr(e)}
   closeModal();if(a.price){setTimeout(()=>adPayModal(a),80);try{relayAdmin('req','📌 בקשת פרסום בתשלום ('+a.price+' ₪)',a.title)}catch(e){}return}
   toast(a.st==='ok'?'המודעה פורסמה':'הבקשה נשלחה ✔️ תפורסם לאחר אישור'+(a.dur===1?' – ל-24 שעות':''));
-  if(a.st!=='ok'&&S.settings.adminPhone)window.open(`https://wa.me/${S.settings.adminPhone.replace(/\D/g,'').replace(/^0/,'972')}?text=`+encodeURIComponent(`בקשת פרסום חדשה:\n*${a.title}*\n${a.text}\n${a.contact}`));
+  if(a.st!=='ok')relayAdmin('req','📢 בקשת פרסום חדשה',a.title||'');
 }
 async function adSt(id,st){if(!needCloud())return;const a=S.ads.find(z=>z.id===id);
   const pr=a?(a.price||(a.dur>1?adPrice(a.dur):0)):0;if(st==='ok'&&pr&&!confirm('לפני האישור: האם התקבל תשלום של '+pr+' ₪ על המודעה?'))return;
@@ -4032,15 +4033,26 @@ function gabV(){return `<button class="gab-code" onclick="codeReq()"><span>🔑<
   <label class="f">נוסח (לא חובה)</label><input class="inp" id="gbU" list="nus" maxlength="30"><datalist id="nus"><option>ספרד</option><option>אשכנז</option><option>עדות המזרח</option><option>תימני</option><option>חב״ד</option></datalist>
   <label class="f">מה אני שולח?</label><div class="gab-mat">${GAB_MAT.map(m=>`<label><input type="checkbox" value="${m[0]}" checked> ${m[1]}</label>`).join('')}</div>
   <label class="f">פרטים נוספים (אפשר לכתוב כאן זמנים ושיעורים)</label><textarea class="inp" id="gbX" maxlength="1500" style="min-height:90px" placeholder="לדוגמה: שחרית 6:30 ו-7:15, מנחה 20 דק׳ לפני השקיעה…"></textarea>
-  <button class="btn" style="width:100%;margin-top:12px;background:#25d366;color:#fff;min-height:52px;font-size:1.05rem" onclick="gabSend()">💬 שליחה בוואטסאפ למנהל האפליקציה</button>
-  <div class="muted" style="margin-top:8px">📎 אחרי שוואטסאפ נפתח – אפשר לצרף לשיחה <b>צילום של לוח הזמנים, PDF או תמונות</b> של בית הכנסת. אנחנו נכניס הכל לאפליקציה ונשלח לך קוד גבאי.</div></div>`}
+  <button class="btn" style="width:100%;margin-top:12px;background:#25d366;color:#fff;min-height:52px;font-size:1.05rem" onclick="gabSend()">📨 שליחה למנהל האפליקציה</button>
+  <div class="muted" style="margin-top:8px">📎 רוצים לצרף צילום של לוח הזמנים? הכי קל – דרך <b>"הוספת בית כנסת"</b> עם ההדבקה החכמה, שקוראת את הזמנים מהתמונה לבד.</div></div>`}
+/* 📨 פנייה למנהל – רק דרך הודעות המערכת באפליקציה (בלי טלפון) */
+function adminMsgUi(text,cat){modal(`<div class="muted" style="margin-bottom:6px">ההודעה תישלח למנהל דרך מערכת ההודעות של האפליקציה. התשובה תגיע אליכם לכאן – ל✉️ "הודעות".</div>
+  <textarea class="inp" id="amT" rows="8" maxlength="1500" style="font-size:.9rem;line-height:1.5">${esc(text||'')}</textarea>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f">שם</label><input class="inp" id="amN" value="${esc(U.name||'')}" maxlength="40"></div><div><label class="f">טלפון (לא חובה)</label><input class="inp" id="amP" inputmode="tel" value="${esc(U.phone||'')}" maxlength="20"></div></div>
+  <button class="btn" style="width:100%;margin-top:12px;min-height:50px" onclick="adminMsgGo('${cat||'other'}')">📨 שליחה למנהל</button>
+  <button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#amT').value);toast('הועתק 📋')">📋 העתקת הטקסט</button>`,'📨 הודעה למנהל')}
+async function adminMsgGo(cat){const t=$('#amT').value.trim();if(t.length<3)return toast('נא לכתוב הודעה');if(!needCloud())return;
+  let uid=myUid();for(let k=0;k<8&&!uid;k++){await new Promise(r=>setTimeout(r,700));uid=myUid()}if(!uid)return toast('אין חיבור לשרת – נסו שוב בעוד רגע (הטקסט נשמר כאן)');
+  const name=$('#amN').value.trim(),phone=$('#amP').value.trim();U.name=name||U.name;U.phone=phone||U.phone;saveU();
+  try{await C.F.addDoc(col('inbox'),{uid,name,phone,cat:['req','fix','ad','other'].includes(cat)?cat:'other',text:t,dt:Date.now(),st:'open',rep:[],unA:true,unU:false});relayAdmin('inbox','📮 הודעה חדשה מ'+(name||'משתמש'),t);closeModal();
+    modal(`<div style="text-align:center;font-size:2.6rem">📨</div><p style="text-align:center"><b>ההודעה נשלחה למנהל!</b><br>התשובה תופיע אצלכם ב✉️ "הודעות" באפליקציה.</p><button class="btn" style="width:100%" onclick="closeModal()">סגירה</button>`,'נשלח')}catch(e){cerr(e)}}
 function gabSend(){
   const s=$('#gbS').value.trim(),n=$('#gbN').value.trim();if(!s)return toast('נא לכתוב את שם בית הכנסת');
   U.name=n||U.name;U.phone=$('#gbP').value.trim()||U.phone;saveU();
   const mat=[...document.querySelectorAll('.gab-mat input:checked')].map(i=>GAB_MAT.find(m=>m[0]===i.value)[1].replace(/^\S+\s/,''));
   const a=$('#gbA').value.trim(),u=$('#gbU').value.trim(),x=$('#gbX').value.trim(),p=$('#gbP').value.trim();
   const t=`שלום, אני ${n||'…'}, הגבאי של *${s}* 🕍\nאשמח לצרף את בית הכנסת לאפליקציית *${S.settings.appName||'אשריכם ישראל'}*.\n\n📍 כתובת: ${a||'—'}${u?'\n📖 נוסח: '+u:''}\n📞 טלפון: ${p||'—'}\n\n*מצורפים / יישלחו:*\n${mat.map(m=>'• '+m).join('\n')}${x?'\n\n*פרטים:*\n'+x:''}\n\nתודה רבה!`;
-  window.open(`https://wa.me/${adminWa()}?text=`+encodeURIComponent(t));
+  adminMsgUi(t,'req');
 }
 /* ===== 📝 הרשמה עצמית של בית כנסת (גבאי ממלא – המנהל מאשר בלחיצה) ===== */
 function reqStart(fresh){
@@ -4068,16 +4080,16 @@ function outArea(where){const L=S.neighborhoods.filter(n=>n!=='__other').join(' 
   modal(`<div style="text-align:center;font-size:2.6rem">📍</div><h2 style="text-align:center;margin:4px 0">האפליקציה מוגבלת לשכונות שלנו</h2>
   <p style="text-align:center">"${esc(S.settings.appName||'אשריכם ישראל')}" פועלת כרגע רק בשכונות <b>${esc(L)}</b>.${where?`<br><span class="muted">הכתובת שהזנתם נמצאת ב: ${esc(where)}</span>`:''}</p>
   <div class="card hl" style="text-align:center"><b>🕍 רוצים אפליקציה כזו גם בשכונה שלכם?</b><br>נשמח להקים גם לכם – עם כל בתי הכנסת, זמני התפילות והמניינים של השכונה.</div>
-  <button class="btn" style="width:100%;background:#25d366;color:#fff;margin-top:8px" onclick="window.open('https://wa.me/${adminWa()}?text='+encodeURIComponent('שלום, אני גבאי ואני מעוניין לשמוע פרטים על אפליקציה כזו לשכונה שלנו 🙏'))">💬 לפרטים בוואטסאפ</button>
-  <div class="muted" style="text-align:center;font-size:.85rem;margin-top:8px">טעות? בית הכנסת כן נמצא באזור – בדקו את הכתובת ונסו שוב, או כתבו לנו בוואטסאפ.</div>
+  <button class="btn" style="width:100%;background:#25d366;color:#fff;margin-top:8px" onclick="adminMsgUi(('שלום, אני גבאי ואני מעוניין לשמוע פרטים על אפליקציה כזו לשכונה שלנו 🙏'))">📨 לפרטים – הודעה למנהל</button>
+  <div class="muted" style="text-align:center;font-size:.85rem;margin-top:8px">טעות? בית הכנסת כן נמצא באזור – בדקו את הכתובת ונסו שוב, או כתבו לנו הודעה דרך האפליקציה.</div>
   <button class="btn sec sm" style="width:100%;margin-top:6px" onclick="reqFallback('הכתובת זוהתה מחוץ לאזור')">📤 בכל זאת – לשלוח את הפרטים למנהל לבדיקה</button><button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="drawEd(true)">↩️ חזרה לטופס</button>`,'📍 מחוץ לאזור')}
 /* אם משהו נכשל – הפרטים לא הולכים לאיבוד: נשלחים למנהל בוואטסאפ במלואם */
 function reqText(){const e=ED||{},G=(e.gabbaim||[]).filter(g=>g.name||g.phone);
   return `🕍 *בקשת הצטרפות – ${e.name||''}*\n📍 ${e.address||''}${e.nh&&e.nh!=='__other'?' ('+e.nh+')':''}${e.nusach?'\n📖 נוסח: '+e.nusach:''}\n👤 ${G.map(g=>(g.name||'')+' '+(g.phone||'')).join(' · ')}\n\n🕰️ *תפילות:*\n`+(e.prayers||[]).map(p=>'• '+(p.t||'')+' '+(String(p.tm||'').startsWith('@')?relLabel(p.tm,p.d):(p.tm||p.n||''))+(p.d?' ('+({wk:'חול',wk6:'א׳-ו׳',fri:'שישי',sat:'שבת',mz:'מוצ״ש'}[p.d]||p.d)+')':'')).join('\n')+((e.events||[]).length?`\n\n📚 *שיעורים:*\n`+(e.events||[]).map(x=>'• '+(x.title||x.t||'')+' '+(x.tm||'')).join('\n'):'')}
 function reqFallback(why){try{U.reqDraft=JSON.parse(JSON.stringify(ED));saveU()}catch(e){}
   modal(`<div style="text-align:center;font-size:2.4rem">📤</div><p style="text-align:center"><b>לא הצלחנו לשלוח מהאפליקציה</b><br><span class="muted">${esc(why||'')}</span></p>
-  <p style="text-align:center">אל דאגה – הפרטים שמילאתם לא הלכו לאיבוד. לחצו כאן והם יישלחו למנהל בוואטסאפ <b>במלואם</b>, והוא יוסיף את בית הכנסת:</p>
-  <button class="btn" style="width:100%;min-height:50px;background:#25d366;color:#fff" onclick="window.open('https://wa.me/'+adminWa()+'?text='+encodeURIComponent(reqText()))">💬 שליחת כל הפרטים למנהל</button>
+  <p style="text-align:center">אל דאגה – הפרטים שמילאתם לא הלכו לאיבוד. לחצו כאן והם יישלחו למנהל <b>במלואם</b> דרך מערכת ההודעות, והוא יוסיף את בית הכנסת:</p>
+  <button class="btn" style="width:100%;min-height:50px;background:#25d366;color:#fff" onclick="adminMsgUi((reqText()))">📨 שליחת כל הפרטים למנהל</button>
   <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal();drawEd&&drawEd(true)">↩️ חזרה לטופס ולנסות שוב</button>`,'הפרטים שמורים')}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&typeof ED!=='undefined'&&ED&&ED._req&&(ED.name||'').trim()){U.reqDraft=JSON.parse(JSON.stringify(ED));saveU()}}catch(e){}});
 function reqValidate(){
@@ -4103,9 +4115,9 @@ function selfDone(nm,code,sid){modal(`<div style="text-align:center;font-size:3r
   <div class="btns" style="justify-content:center;margin-top:8px"><button class="btn sec sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${code}');toast('הקוד הועתק 📋')">📋 העתקה</button><button class="btn sec sm" onclick="window.open('https://wa.me/?text='+encodeURIComponent('🔑 קוד הגבאי שלי ל${esc(nm).replace(/'/g,'')} באפליקציית אשריכם ישראל: ${code}'))">💬 לשמור לעצמי בוואטסאפ</button></div></div>
   <div class="muted" style="font-size:.85rem;text-align:center">💡 בינתיים אפשר כבר להשלים פרטים (תמונה, שיעורים, מפה) – הכול יעלה יחד עם האישור.</div>
   <button class="btn" style="width:100%;margin-top:10px;min-height:50px" onclick="closeModal();go('shul',{id:'${sid}'})">🕍 לבית הכנסת שלי</button>
-  <button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="window.open('https://wa.me/${adminWa()}?text='+encodeURIComponent('שלום, נרשמתי כגבאי של ${esc(nm).replace(/'/g,'')} באפליקציה 🕍'))">💬 שאלה למנהל (לא חובה)</button>`,'ברוך הבא! 🙏')}
+  <button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="adminMsgUi(('שלום, נרשמתי כגבאי של ${esc(nm).replace(/'/g,'')} באפליקציה 🕍'))">📨 שאלה למנהל (לא חובה)</button>`,'ברוך הבא! 🙏')}
 async function reqSubmit(){
-  const miss=reqValidate();if(miss)return toast('חסר: '+miss);if(!termsChk('rqT'))return;
+  const miss=reqValidate();if(miss)return toast('חסר: '+miss);{const j=$('#rqJ');if(j&&!j.checked){toast('יש לאשר שבית הכנסת עומד בתנאי ההצטרפות');j.closest('.terms-ok').classList.add('need');j.scrollIntoView({block:'center'});return}}if(!termsChk('rqT'))return;
   {const D=dupOf(ED);if(D.length){modal(`<div style="text-align:center;font-size:2.4rem">🕍</div><p><b>בית הכנסת הזה כבר קיים באפליקציה:</b></p><div class="card hl">${D.map(s=>`<b>${esc(s.name)}</b><div class="muted">${esc(s.address||'')}</div>`).join('<hr>')}</div><p>אין צורך למלא שוב 🙂 כדי לעדכן אותו – מבקשים <b>קוד גבאי</b>:</p><button class="btn" style="width:100%;min-height:50px" onclick="closeModal();codeReq();setTimeout(()=>{const s=$('#crS');if(s)s.value='${D[0].id}'},60)">🔑 בקשת קוד גבאי לבית הכנסת הזה</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">זה בית כנסת אחר – חזרה לטופס</button><button class="btn ghost sm" style="width:100%;margin-top:4px" onclick="ED._dupForce=1;closeModal();reqSubmit()">שליחה בכל זאת</button>`,'כבר קיים');if(!ED._dupForce)return}}let uidv=myUid();if(!uidv){toast('⏳ מתחבר לשרת…');for(let k=0;k<10&&!uidv;k++){try{if(C.auth&&!C.auth.currentUser&&C.A)await C.A.signInAnonymously(C.auth)}catch(e){}await new Promise(r=>setTimeout(r,800));uidv=myUid()}}
   if(!uidv||!C.ok)return reqFallback('אין חיבור לשרת');
   if(ED.nh==='__other')return outArea();
@@ -4124,7 +4136,7 @@ async function reqSubmit(){
   <p style="text-align:center">בית הכנסת <b>${esc(nm)}</b> ממתין לאישור המנהל, ואחרי האישור הוא יופיע באפליקציה.</p>
   <div class="card hl" style="text-align:center">🔑 קוד הגבאי שלך: <b style="font-size:1.6rem;letter-spacing:3px">${gcode}</b><div class="muted" style="font-size:.88rem;margin-top:4px">שמרו אותו! הקוד יופעל מיד כשהמנהל יאשר את בית הכנסת – ותקבלו על כך הודעה כאן באפליקציה (📬 ההודעות שלי).</div>
   <button class="btn sec sm" style="margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${gcode}');toast('הקוד הועתק 📋')">📋 העתקת הקוד</button></div>
-  <button class="btn" style="width:100%;background:#25d366;color:#fff" onclick="window.open('https://wa.me/${adminWa()}?text='+encodeURIComponent('שלום, אני ${esc(g0.name||'')}, הגבאי של *${esc(nm).replace(/'/g,'')}* 🕍\\nמילאתי עכשיו את פרטי בית הכנסת באפליקציה ואשמח לאישור. תודה!'))">💬 להודיע למנהל בוואטסאפ (לא חובה)</button>
+  <button class="btn" style="width:100%;background:#25d366;color:#fff" onclick="adminMsgUi(('שלום, אני ${esc(g0.name||'')}, הגבאי של *${esc(nm).replace(/'/g,'')}* 🕍\\nמילאתי עכשיו את פרטי בית הכנסת באפליקציה ואשמח לאישור. תודה!'))">📨 הודעה למנהל (לא חובה)</button>
   <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal();go('home')">סיום</button>`,'תודה רבה! 🙏');
 }
 function listenReqs(){if(C.unsub.reqs)return;const F=C.F;C.unsub.reqs=F.onSnapshot(F.query(col('shulReqs'),F.where('st','==','pend')),q=>{S.reqs=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.dt-a.dt);adminWatch('req',q);softRender()},e=>console.warn(e))}
@@ -4150,7 +4162,7 @@ function reqApprove(rid,edit){
   ED.prayers=(ED.prayers||[]).map(p=>({...p,id:p.id||uid()}));ED.events=(ED.events||[]).map(x=>({...x,id:x.id||uid()}));
   if(edit)drawEd(true);else saveShul();
 }
-function welcomeMsg(nm,gname,code){return `שלום ${gname||'לגבאי היקר'} 🌸\n\nאנו שמחים להודיע לך ש*${nm}* הצטרף רשמית לקהילת *${S.settings.appName||'אשריכם ישראל'}*! 🎉🕍\n\nמעכשיו כל המתפללים בשכונה רואים את זמני התפילות, השיעורים וההודעות של בית הכנסת – ישר מהטלפון.\n\n🔑 קוד הגבאי שלך: *${code}*\n(לכניסה מטלפון אחר: 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד)\n\n✏️ כדאי לשמור את הזמנים מעודכנים – כל עדכון קטן מביא עוד מתפללים למניין.\n📸 טיפ: אפשר לעדכן זמנים פשוט מצילום של לוח הזמנים ("הדבקה חכמה").\n\nאשריך על הזיכוי הרבים! 🙏\nצוות ${S.settings.appName||'אשריכם ישראל'}\n${APP_URL}`}
+function welcomeMsg(nm,gname,code){return `שלום ${gname||'לגבאי היקר'} 🌸\n\nאנו שמחים להודיע לך ש*${nm}* הצטרף רשמית לקהילת *${S.settings.appName||'אשריכם ישראל'}*! 🎉🕍\n\nמעכשיו כל המתפללים בשכונה רואים את זמני התפילות, השיעורים וההודעות של בית הכנסת – ישר מהטלפון.\n\n🔑 קוד הגבאי שלך: *${code}*\n(לכניסה מטלפון אחר: 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד)\n\n✏️ כדאי לשמור את הזמנים מעודכנים – כל עדכון קטן מביא עוד מתפללים למניין.\n📸 טיפ: אפשר לעדכן זמנים פשוט מצילום של לוח הזמנים ("הדבקה חכמה").\n\nאשריך על הזיכוי הרבים! 🙏\nצוות ${S.settings.appName||'אשריכם ישראל'}\n${APP_URL}\n\n*⚠️ זוהי הודעת מערכת אוטומטית – נא לא להשיב להודעה זו.*\n_לפניות: ✉️ "הודעות" בתוך האפליקציה_`}
 function welcomeModal(nm,gs,code,sid){const g=(gs||[]).find(x=>telOk(x.phone)),msg=welcomeMsg(nm,g&&g.name,code);window._wm=msg;
   modal(`<div style="text-align:center;font-size:2.6rem">✅</div><h2 style="text-align:center;margin:4px 0">${esc(nm)} אושר!</h2><div class="muted" style="text-align:center;margin-bottom:8px">בית הכנסת מופיע עכשיו לכל הציבור. הגבאי קיבל הודעה באפליקציה${g?' – ונשאר רק לשלוח לו את הודעת הברכה בוואטסאפ:':'.'}</div>
   <textarea class="inp" id="wmT" rows="9" style="font-size:.85rem;line-height:1.45">${esc(msg)}</textarea>
@@ -4283,13 +4295,13 @@ function relayAdmin(kind,title,body){const u=RELAY();if(!u||!/^https:\/\/script\
   try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind,title:String(title).slice(0,80),body:String(body).slice(0,160)})}).catch(()=>{})}catch(e){}}
 
 /* ===== 📜 תקנון ותנאי שימוש ===== */
-const TERMS_VER='1.3 · כסלו תשפ״ז';const JOIN_RULES='האפליקציה מיועדת לבתי כנסת ובתי מדרש של שומרי תורה ומצוות (אורתודוקסים), המתנהלים על פי מרן השולחן ערוך ופוסקי דורנו, מכל העדות, החוגים והחסידויות – ההולכים בדרך מסורת אבותינו, כפי שהורו לנו חכמי ישראל בכל הדורות. בית כנסת או מניין שאינו עומד בכללים אלה – לא יצורף לאפליקציה. ההחלטה על צירוף בית כנסת, על אישורו או על הסרתו נתונה לשיקול דעתו הבלעדי של מנהל האפליקציה, ללא חובת הנמקה. הגשת פרטים אינה מקנה זכות להופיע באפליקציה.';
+const TERMS_VER='1.3 · כסלו תשפ״ז';const JOIN_RULES='האפליקציה מיועדת לבתי כנסת ובתי מדרש של שומרי תורה ומצוות, המתנהלים על פי מרן השולחן ערוך והרמ״א ופוסקי דורנו, מכל העדות, החוגים והחסידויות – ההולכים בדרך מסורת אבותינו, כפי שהורו לנו חכמי ישראל בכל הדורות. אנו מכבדים כל אדם, אך האפליקציה נבנתה עבור ציבור מסוים ומשרתת אותו בלבד; בית כנסת שאינו עונה על תנאים אלה אינו תואם את הציבור שאליו אנו פונים ואת הציבור המבקש את שירותנו – ועמכם הסליחה. צירוף בית כנסת לאפליקציה נעשה לאחר בדיקה ובאישור מנהל האפליקציה.';
 const TERMS=[
 ['1. כללי','האפליקציה "אשריכם ישראל" (להלן: "האפליקציה") היא אפליקציה פרטית לחלוטין, בבעלותו הבלעדית של מפתחה, הפועל בשם "חי אפליקציות" (להלן: "המפעיל"). האפליקציה פותחה, מומנה ומתוחזקת במלואה על ידי המפעיל ועל חשבונו, והיא מועמדת לשימוש הציבור ללא תמורה, כחסד פרטי של המפעיל. השימוש באפליקציה, לרבות צפייה, הרשמה, פרסום, שליחת הודעה או תרומה, מהווה הסכמה מלאה לתקנון זה. מי שאינו מסכים לתקנון – מתבקש שלא להשתמש באפליקציה. התקנון מנוסח בלשון זכר מטעמי נוחות בלבד ומתייחס לכל המינים.'],
 ['2. אפליקציה פרטית','האפליקציה אינה גוף ציבורי, אינה עמותה ואינה פועלת מטעם רשות, עירייה, מועצה דתית, בית כנסת, קהילה או ארגון כלשהו. אין לאפליקציה בעלים, שותפים או מנהלים מלבד המפעיל. האפליקציה מופצת באופן פרטי באמצעות קישור, ואינה מופיעה בחנויות האפליקציות. העובדה שהשימוש בה פתוח לציבור, ושבתי כנסת, גבאים ומפרסמים מופיעים בה, אינה הופכת אותה לציבורית ואינה מקנה לאיש זכות או חלק בה.'],
 ['3. אופי האפליקציה וייעודה','האפליקציה נועדה לשרת את ציבור שומרי התורה והמצוות, ולהנגיש מידע על תפילות, שיעורי תורה, פעילויות ואירועים – ברוח התורה וההלכה ובהתאם לאופייה ולערכיה של האפליקציה, כפי שאלה נקבעים על ידי המפעיל ועל פי שיקול דעתו.'],
 ['4. אין זכות לפרסום','האפליקציה אינה במה ציבורית פתוחה, ולאף אדם, קהילה, בית כנסת, ארגון או גוף אין זכות לפרסם בה. כל פרסום – לרבות רישום בית כנסת, זמני תפילה, שיעור, פעילות, מודעה, קריאה למניין, ספר תהילים, תמונה או עדכון – נתון לשיקול דעתו הבלעדי והמוחלט של המפעיל.'],
-  ['3א. כללי ההצטרפות לבתי כנסת','האפליקציה מיועדת לבתי כנסת ובתי מדרש של שומרי תורה ומצוות (אורתודוקסים), המתנהלים על פי מרן השולחן ערוך ופוסקי דורנו, מכל העדות, החוגים והחסידויות – ההולכים בדרך מסורת אבותינו, כפי שהורו לנו חכמי ישראל בכל הדורות. בית כנסת או מניין שאינו עומד בכללים אלה – לא יצורף לאפליקציה. ההחלטה על צירוף בית כנסת, על אישורו או על הסרתו נתונה לשיקול דעתו הבלעדי של מנהל האפליקציה, ללא חובת הנמקה. הגשת פרטים אינה מקנה זכות להופיע באפליקציה.'],
+  ['3א. כללי ההצטרפות לבתי כנסת','האפליקציה מיועדת לבתי כנסת ובתי מדרש של שומרי תורה ומצוות, המתנהלים על פי מרן השולחן ערוך והרמ״א ופוסקי דורנו, מכל העדות, החוגים והחסידויות – ההולכים בדרך מסורת אבותינו, כפי שהורו לנו חכמי ישראל בכל הדורות. אנו מכבדים כל אדם, אך האפליקציה נבנתה עבור ציבור מסוים ומשרתת אותו בלבד; בית כנסת שאינו עונה על תנאים אלה אינו תואם את הציבור שאליו אנו פונים ואת הציבור המבקש את שירותנו – ועמכם הסליחה. צירוף בית כנסת לאפליקציה נעשה לאחר בדיקה ובאישור מנהל האפליקציה.'],
   ['4א. פרסום מודעות – משך ותשלום','מודעה בחינם (במסגרת מבצע ההשקה) מוצגת יום אחד – 24 שעות מרגע אישור המנהל – ויורדת אוטומטית. פרסום לתקופה ארוכה יותר כרוך בתשלום לפי המחירון המוצג בטופס הפרסום, והמודעה תפורסם רק לאחר אימות התשלום. הספירה מתחילה מרגע הפרסום. המנהל רשאי לסרב לפרסם מודעה או להסירה לפי שיקול דעתו.'],
 ['5. סמכות המפעיל לגבי תוכן','המפעיל רשאי, בכל עת ועל פי שיקול דעתו הבלעדי, ללא הודעה מוקדמת וללא חובת הנמקה: לסרב לפרסם כל תוכן; לערוך, לקצר או לתקן תוכן; להסיר תוכן שכבר פורסם; לבטל או להשעות גישה, קוד גבאי או חשבון; ולהסיר בית כנסת, קהילה או גוף מהאפליקציה – לרבות בשל תוכן או פעילות שאינם תואמים, לדעת המפעיל, את אופי האפליקציה וייעודה כאמור בסעיף 3.'],
 ['6. ויתור על טענות','המשתמש, המפרסם והגבאי מצהירים כי ידוע להם שאין להם כל זכות לפרסום באפליקציה, וכי לא תהיה להם כל טענה, דרישה או תביעה כלפי המפעיל, מי מטעמו או מי שמסייע לו, בגין סירוב לפרסם, עריכה, הסרה, השעיה או ביטול – מכל סיבה שהיא.'],
