@@ -761,7 +761,7 @@ function healthV(){if(ROLE?.type!=='admin')return'<div class="empty-msg">אין 
 async function hlWeekly(){try{if(!S.cloud||!C.F||!RELAY())return;const n=new Date();if(n.getDay()!==0||n.getHours()<9)return;
   const d=await C.F.getDoc(dref('pub','hlw'));const at=d.exists()?(d.data().at||0):0;if(Date.now()-at<5*864e5)return;
   const D=hlDue();await C.F.setDoc(dref('pub','hlw'),{at:Date.now(),n:D.length},{merge:true});if(!D.length)return;
-  relayCall({kind:'hl',title:`🩺 ${D.length} בתי כנסת צריכים חיזוק`,body:D.slice(0,3).map(x=>x.s.name.split(/ [–-] /)[0]).join(' · ')+(D.length>3?' ועוד…':'')+' – הודעות מוכנות לשליחה מחכות לך'})}catch(e){}}
+  relayCall({kind:'req',title:`🩺 ${D.length} בתי כנסת צריכים חיזוק`,body:D.slice(0,3).map(x=>x.s.name.split(/ [–-] /)[0]).join(' · ')+(D.length>3?' ועוד…':'')+' – הודעות מוכנות לשליחה מחכות לך'})}catch(e){}}
 function hlCheck(){const R=REAL_ROLE||ROLE;if(!R||R.type!=='admin'||viewingAsUser())return;const td=iso(new Date());if(U.hlAt===td)return;
   const D=hlDue();if(!D.length)return;setTimeout(()=>{if($('#modals').innerHTML)return;U.hlAt=td;saveU();
   modal(`<div style="text-align:center;font-size:2.4rem">🩺</div><div style="text-align:center;margin:6px 0 12px">המערכת זיהתה <b>${D.length} בתי כנסת</b> שצריכים קצת חיזוק – פרטים חסרים או שלא עודכנו מזמן.<br><span class="muted">הכנתי לכל גבאי הודעה אישית ומעודדת, מוכנה לשליחה.</span></div>
@@ -801,7 +801,7 @@ async function gcSend(){const v=id=>($('#'+id).value||'').trim(),o={title:v('gcT
   try{const adm=ROLE&&ROLE.type==='admin';await C.F.addDoc(col('ads'),{...o,kind:'gmach',st:adm?'ok':'pend',uid:myUid(),at:Date.now()});closeModal();
     if(adm){toast('✔️ הגמ"ח פורסם');return}
     modal(`<div style="text-align:center;font-size:2.6rem">🙏</div><div style="text-align:center;margin:8px 0">תודה רבה! הגמ"ח נשלח לבדיקה,<br>ויופיע ברשימה אחרי אישור המנהל.</div><div class="muted" style="text-align:center">אשריכם – חסד אמיתי 💙</div><button class="btn" style="width:100%;margin-top:10px" onclick="closeModal()">סגירה</button>`,'נשלח לאישור');
-    if(RELAY())relayCall({kind:'gcreq',title:'🤝 גמ"ח חדש ממתין לאישור',body:o.title+' · '+gcCat(o.cat)[2]})}catch(e){cerr(e)}}
+    if(RELAY())relayCall({kind:'req',title:'🤝 גמ"ח חדש ממתין לאישור',body:o.title+' · '+gcCat(o.cat)[2]})}catch(e){cerr(e)}}
 async function gcSt(id,st){if(!needCloud())return;try{if(st==='del'||st==='no'){if(!confirm(st==='del'?'למחוק את הגמ"ח?':'לדחות את הבקשה?'))return;await C.F.deleteDoc(dref('ads',id));S.gmachP=(S.gmachP||[]).filter(g=>g.id!==id);S.gmach=(S.gmach||[]).filter(g=>g.id!==id)}
   else{await C.F.updateDoc(dref('ads',id),{st:'ok',okAt:Date.now()});const g=(S.gmachP||[]).find(x=>x.id===id);S.gmachP=(S.gmachP||[]).filter(x=>x.id!==id);if(g){g.st='ok';S.gmach=(S.gmach||[]).concat(g)}toast('✅ הגמ"ח אושר ופורסם')}render()}catch(e){cerr(e)}}
 
@@ -852,7 +852,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><div class=
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v151';
+const APP_V='ashreichem-v152';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -864,6 +864,21 @@ async function appReload(){toast('⬇️ מעדכן לגרסה החדשה…');t
 async function verCheck(){const L=await verLatest();if(!L||L===APP_V)return;if(sessionStorage.getItem('verX')===L)return;let b=document.getElementById('verBar');if(b)return;
   b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9998;background:#1fa855;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2)';
   b.innerHTML='<span style="flex:1">✨ יש גרסה חדשה לאפליקציה</span><button style="background:#fff;color:#137a3c;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-family:inherit" onclick="appReload()">🔄 לעדכן</button><button aria-label="סגירה" style="background:none;border:0;color:#fff;font-size:1.2rem" onclick="sessionStorage.setItem(\'verX\',\''+L+'\');this.parentNode.remove()">✕</button>';document.body.appendChild(b)}
+
+/* 🚫 גבאי שבקשתו נדחתה – בכל כניסה מוצגת "הודעת תקלה". נבדק מול השרת בכל פתיחה (המנהל יכול לבטל) */
+function blkShow(){if(document.getElementById('blkO'))return;const o=document.createElement('div');o.id='blkO';o.setAttribute('role','alert');
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;font-family:inherit;color:#374151';
+  o.innerHTML='<div style="font-size:3rem">⚠️</div><h2 style="margin:10px 0 6px">אירעה תקלה במערכת</h2><p style="margin:0 0 18px;line-height:1.6">מצטערים, עקב תקלה במערכת הנתונים לא התקבלו.<br>נסו שוב מאוחר יותר.</p><button style="border:0;border-radius:12px;padding:12px 26px;font-size:1rem;font-family:inherit;background:#9ca3af;color:#fff" onclick="location.reload()">נסו שוב</button><div style="margin-top:26px;font-size:.75rem;color:#9ca3af">שגיאה 503</div>';
+  document.body.appendChild(o)}
+async function blkCheck(){try{const R=REAL_ROLE;if(R&&R.type==='admin'){if(U.blk){U.blk=0;saveU()}return}
+  const u=C.auth&&C.auth.currentUser;if(!u)return;if(!U.blk&&!U.selfReg&&!(U.myCodes&&Object.keys(U.myCodes).length))return;
+  const q=await C.F.getDocs(C.F.query(col('shulReqs'),C.F.where('uid','==',u.uid)));const L=q.docs.map(d=>d.data());
+  const no=L.some(x=>x.st==='no'),ok=L.some(x=>x.st==='ok'||x.st==='pend');
+  if(no&&!ok){U.blk=1;saveU();blkShow()}else if(U.blk){U.blk=0;saveU();const o=document.getElementById('blkO');if(o)o.remove()}}catch(e){}}
+try{if(U.blk)setTimeout(blkShow,0)}catch(e){}
+async function reqsRejected(){if(!needCloud())return;try{const q=await C.F.getDocs(C.F.query(col('shulReqs'),C.F.where('st','==','no')));const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.dt-a.dt).slice(0,40);
+  modal(L.length?L.map(r=>`<div class="row"><div class="main"><b>${esc(r.data&&r.data.name||'')}</b><span class="muted">${new Date(r.dt).toLocaleDateString('he-IL')} · ${esc(((r.data&&r.data.gabbaim)||[]).map(g=>g.name+' '+g.phone).join(' · '))}</span></div><button class="btn sec sm" style="flex:none" onclick="reqUnblock('${r.id}')">↩️ ביטול חסימה</button></div>`).join(''):'<div class="empty-msg">אין בקשות שנדחו</div>','🚫 בקשות שנדחו')}catch(e){cerr(e)}}
+async function reqUnblock(id){try{await C.F.updateDoc(dref('shulReqs',id),{st:'unb'});toast('החסימה בוטלה – בפתיחה הבאה האפליקציה תעבוד אצלו כרגיל');closeModal()}catch(e){cerr(e)}}
 /* ===== ניווט ===== */
 const NAV=[];
 function go(t,st,noPush){if(TAB==='compass'&&t!=='compass')stopCompass();
@@ -3535,7 +3550,7 @@ async function cloudInit(){
       REAL_ROLE=role;shFilter();let va=false;try{va=localStorage.getItem(VIEWAS)==='1'}catch(e){}ROLE=role&&va?null:role;ibListen(u);
       if(role&&role.type==='admin'){try{localStorage.setItem(ADEV,'1')}catch(e){}listenAdmin();loadSecrets();loadStats()}else stopAdmin();
       if(role&&role.type==='gabbai'){const s=shul(role.sid);if(s&&missingOf(s).length)setTimeout(()=>toast('⚠️ חסרים פרטים בבית הכנסת שלך: '+missingOf(s).join(', ')),1200)}
-      countVisit();softRender();setTimeout(gabTipCheck,2500);setTimeout(()=>{try{hlCheck()}catch(e){}},4000);setTimeout(verCheck,5000);setTimeout(hlWeekly,9000);apkUpdCheck();setTimeout(()=>{try{liveIntroCheck()}catch(e){}try{if(!U.liveAsked||U.live!==undefined)userTipCheck()}catch(e){}},3000);
+      countVisit();softRender();setTimeout(gabTipCheck,2500);setTimeout(()=>{try{hlCheck()}catch(e){}},4000);setTimeout(verCheck,5000);setTimeout(blkCheck,2000);setTimeout(hlWeekly,9000);apkUpdCheck();setTimeout(()=>{try{liveIntroCheck()}catch(e){}try{if(!U.liveAsked||U.live!==undefined)userTipCheck()}catch(e){}},3000);
     });
   }catch(e){console.warn('cloud off',e)}
 }
@@ -4081,13 +4096,13 @@ async function selfReg(gcode){const A=C.A,F=C.F,u=C.auth.currentUser;if(!u)throw
   await F.setDoc(dref('roles',u.uid),{role:'gabbai',sid});
   U.selfReg.sid=sid;saveU();REAL_ROLE=ROLE={type:'gabbai',sid};shFilter();
   return{sid,email,code:gcode}}
-function selfDone(nm,code,sid){modal(`<div style="text-align:center;font-size:3rem">🎉</div><h2 style="text-align:center;margin:4px 0">נרשמת בהצלחה!</h2>
-  <p style="text-align:center"><b>${esc(nm)}</b> נוצר, ואתה כבר מחובר כגבאי שלו – אפשר להתחיל לעדכן מיד.</p>
+function selfDone(nm,code,sid){modal(`<div style="text-align:center;font-size:3rem">🎉</div><h2 style="text-align:center;margin:4px 0">הפרטים התקבלו – בבדיקה ✅</h2>
+  <p style="text-align:center">תודה! הפרטים של <b>${esc(nm)}</b> נמצאים כעת <b>בבדיקה קצרה</b>. ברגע שיאושרו – בית הכנסת יופיע לכל הציבור ותקבל על כך הודעה.</p>
   <div class="card hl" style="text-align:center">🔑 קוד הגבאי שלך<br><b style="font-size:1.9rem;letter-spacing:4px">${code}</b>
-  <div class="muted" style="font-size:.88rem;margin-top:6px;text-align:right"><b>בשביל מה הקוד?</b> זה המפתח שלך לבית הכנסת. בטלפון הזה אתה כבר בפנים. תצטרך אותו רק כדי להיכנס <b>מטלפון אחר</b>, או אם התנתקת: לוחצים 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד.</div>
+  <div class="muted" style="font-size:.88rem;margin-top:6px;text-align:right"><b>בשביל מה הקוד?</b> זה המפתח שלך לבית הכנסת. בטלפון הזה אתה כבר מחובר. תצטרך אותו רק כדי להיכנס <b>מטלפון אחר</b>, או אם התנתקת: לוחצים 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד.</div>
   <div class="btns" style="justify-content:center;margin-top:8px"><button class="btn sec sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${code}');toast('הקוד הועתק 📋')">📋 העתקה</button><button class="btn sec sm" onclick="window.open('https://wa.me/?text='+encodeURIComponent('🔑 קוד הגבאי שלי ל${esc(nm).replace(/'/g,'')} באפליקציית אשריכם ישראל: ${code}'))">💬 לשמור לעצמי בוואטסאפ</button></div></div>
-  <div class="muted" style="font-size:.85rem;text-align:center">${S.settings.shulAuto?'בית הכנסת כבר מופיע לכל הציבור ✅':'כרגע רק אתה רואה את בית הכנסת. הוא יופיע לכל הציבור אחרי אישור קצר של המנהל – בינתיים אפשר לעדכן ולהוסיף הכול.'}</div>
-  <button class="btn" style="width:100%;margin-top:10px;min-height:50px" onclick="closeModal();go('shul',{id:'${sid}'})">🕍 לבית הכנסת שלי – להמשיך לעדכן</button>
+  <div class="muted" style="font-size:.85rem;text-align:center">💡 בינתיים אפשר כבר להשלים פרטים (תמונה, שיעורים, מפה) – הכול יעלה יחד עם האישור.</div>
+  <button class="btn" style="width:100%;margin-top:10px;min-height:50px" onclick="closeModal();go('shul',{id:'${sid}'})">🕍 לבית הכנסת שלי</button>
   <button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="window.open('https://wa.me/${adminWa()}?text='+encodeURIComponent('שלום, נרשמתי כגבאי של ${esc(nm).replace(/'/g,'')} באפליקציה 🕍'))">💬 שאלה למנהל (לא חובה)</button>`,'ברוך הבא! 🙏')}
 async function reqSubmit(){
   const miss=reqValidate();if(miss)return toast('חסר: '+miss);if(!termsChk('rqT'))return;
@@ -4100,9 +4115,9 @@ async function reqSubmit(){
   let gcode=String(Math.floor(100000+Math.random()*900000)),ibId='',self=null;
   toast('⏳ יוצר את בית הכנסת…');try{self=await selfReg(gcode);gcode=self.code}catch(e){console.warn('selfReg',e);self=null}
   try{const ib=await C.F.addDoc(col('inbox'),{uid:uidv,name:g0.name||'',phone:g0.phone||'',cat:'req',kind:'join',text:`🕍 בקשת הצטרפות: ${ED.name}\n📍 ${ED.address||''}\n👤 ${g0.name||''} ${g0.phone||''}\n🔑 קוד הגבאי שנוצר: ${gcode}${self?'\n⚡ הגבאי כבר מחובר ומעדכן – ממתין לאישור שלך כדי להופיע לציבור':''}`,dt:Date.now(),st:'open',rep:[],unA:true,unU:false});ibId=ib.id}catch(e){}
-  try{await C.F.addDoc(col('shulReqs'),Object.assign({uid:uidv,dt:Date.now(),st:'pend',geo:geo.r,code:gcode,ibId,data:shulDoc(ED)},self?{sid:self.sid,email:self.email,self:true}:{}))}catch(e){console.error(e);if(!self)return reqFallback('השמירה בשרת נכשלה'+(e&&e.code?' ('+e.code+')':''))}
+  try{await C.F.addDoc(col('shulReqs'),Object.assign({uid:uidv,dt:Date.now(),st:'pend',geo:geo.r,code:gcode,ibId,sub:osSub()||'',data:shulDoc(ED)},self?{sid:self.sid,email:self.email,self:true}:{}))}catch(e){console.error(e);if(!self)return reqFallback('השמירה בשרת נכשלה'+(e&&e.code?' ('+e.code+')':''))}
   U.myCodes=U.myCodes||{};U.myCodes[ED.name]=gcode;U.reqDraft=null;saveU();
-  relayAdmin('req','📥 בקשת הצטרפות חדשה',ED.name||'בית כנסת');
+  relayAdmin('req','🕍 בית כנסת חדש ממתין לאישור',(ED.name||'בית כנסת')+' · '+(g0.name||'')+' – לחצו לבדיקה');
   const nm=ED.name;closeModal();
   if(self)return selfDone(nm,gcode,self.sid);
   modal(`<div style="text-align:center;font-size:3rem">🎉</div><h2 style="text-align:center">הפרטים נשלחו בהצלחה!</h2>
@@ -4117,7 +4132,7 @@ const reqCnt=()=>(S.reqs||[]).length;
 function reqsV(){
   if(ROLE?.type!=='admin')return'<div class="empty-msg">אין הרשאה</div>';const L=S.reqs||[];
   return `<button class="btn ghost sm" onclick="go('admin')">→ לוח ניהול</button><h2 style="margin-top:10px">📥 בקשות הצטרפות של בתי כנסת</h2>
-  <div class="muted" style="margin-bottom:10px">גבאי שנרשם מקבל קוד מיד ומתחיל לעדכן. כאן אתם מאשרים שבית הכנסת יופיע לכל הציבור.</div>
+  <div class="muted" style="margin-bottom:10px">גבאי שנרשם מקבל קוד מיד. כאן אתם בודקים ומאשרים שבית הכנסת יופיע לכל הציבור. <a href="#" onclick="reqsRejected();return false">🚫 בקשות שנדחו</a></div>
   <label class="sw card" style="margin-bottom:10px"><span>⚡ אישור אוטומטי – בית כנסת חדש מופיע לציבור מיד, בלי לחכות לאישור</span><input type="checkbox" ${S.settings.shulAuto?'checked':''} onchange="S.settings.shulAuto=this.checked;saveConfig();shFilter();toast(this.checked?'בתי כנסת חדשים יופיעו מיד':'בתי כנסת חדשים ימתינו לאישור')"></label>
   ${L.map(r=>{const d=r.data,gs=(d.gabbaim||[]);return `<div class="card"><h3 style="margin-bottom:2px">🕍 ${esc(d.name)}</h3>
     <div class="muted">📍 ${esc(d.address||'')} · ${esc(d.nh||'')}${d.nusach?' · נוסח '+esc(d.nusach):''}</div>${r.geo==='in'?'<div class="badge" style="background:#e3f6ea;color:#15693a">✅ הכתובת אומתה – בתוך האזור</div>':r.geo==='unknown'?'<div class="badge" style="background:#fff4d6;color:#8a5a12">⚠️ לא הצלחנו לאמת את הכתובת במפה – בדקו שהיא באזור</div>':''}
@@ -4135,26 +4150,29 @@ function reqApprove(rid,edit){
   ED.prayers=(ED.prayers||[]).map(p=>({...p,id:p.id||uid()}));ED.events=(ED.events||[]).map(x=>({...x,id:x.id||uid()}));
   if(edit)drawEd(true);else saveShul();
 }
+function welcomeMsg(nm,gname,code){return `שלום ${gname||'לגבאי היקר'} 🌸\n\nאנו שמחים להודיע לך ש*${nm}* הצטרף רשמית לקהילת *${S.settings.appName||'אשריכם ישראל'}*! 🎉🕍\n\nמעכשיו כל המתפללים בשכונה רואים את זמני התפילות, השיעורים וההודעות של בית הכנסת – ישר מהטלפון.\n\n🔑 קוד הגבאי שלך: *${code}*\n(לכניסה מטלפון אחר: 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד)\n\n✏️ כדאי לשמור את הזמנים מעודכנים – כל עדכון קטן מביא עוד מתפללים למניין.\n📸 טיפ: אפשר לעדכן זמנים פשוט מצילום של לוח הזמנים ("הדבקה חכמה").\n\nאשריך על הזיכוי הרבים! 🙏\nצוות ${S.settings.appName||'אשריכם ישראל'}\n${APP_URL}`}
+function welcomeModal(nm,gs,code,sid){const g=(gs||[]).find(x=>telOk(x.phone)),msg=welcomeMsg(nm,g&&g.name,code);window._wm=msg;
+  modal(`<div style="text-align:center;font-size:2.6rem">✅</div><h2 style="text-align:center;margin:4px 0">${esc(nm)} אושר!</h2><div class="muted" style="text-align:center;margin-bottom:8px">בית הכנסת מופיע עכשיו לכל הציבור. הגבאי קיבל הודעה באפליקציה${g?' – ונשאר רק לשלוח לו את הודעת הברכה בוואטסאפ:':'.'}</div>
+  <textarea class="inp" id="wmT" rows="9" style="font-size:.85rem;line-height:1.45">${esc(msg)}</textarea>
+  ${g?`<button class="btn" style="width:100%;margin-top:8px;min-height:50px;background:#25d366;color:#fff" onclick="window.open('https://wa.me/${waNum(g.phone)}?text='+encodeURIComponent($('#wmT').value))">💬 שליחה ל${esc(g.name||'גבאי')} בוואטסאפ</button>`:'<div class="muted">⚠️ אין טלפון של גבאי – אפשר להעתיק את ההודעה ולשלוח ידנית.</div>'}
+  <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal();go('shul',{id:'${sid}'})">צפייה בבית הכנסת</button>`,'🎉 אושר')}
 async function selfApprove(rid){const r=(S.reqs||[]).find(x=>x.id===rid);if(!r||!r.sid||!needCloud())return;const F=C.F;
   try{const sd=await F.getDoc(dref('shuls',r.sid));if(!sd.exists()){await F.updateDoc(dref('shulReqs',rid),{st:'no'});return toast('בית הכנסת כבר לא קיים')}
     const sh=sd.data();await F.updateDoc(dref('shuls',r.sid),{pend:false,no:sh.no||nextNo()});
     C.secrets[r.sid]={code:r.code,email:r.email||sh.login||'',uid:r.uid};await F.setDoc(dref('secrets','gabbaim'),{[r.sid]:C.secrets[r.sid]},{merge:true});
     await F.updateDoc(dref('shulReqs',rid),{st:'ok'});
     if(r.ibId)try{await F.updateDoc(dref('inbox',r.ibId),{rep:F.arrayUnion({by:'admin',t:`✅ בית הכנסת "${sh.name}" אושר ומופיע עכשיו לכל הציבור! תזכו למצוות 🙏`,dt:Date.now()}),unU:true,unA:false,st:'done'})}catch(e){}
-    toast('✅ אושר – מופיע לכל הציבור');render()}catch(e){cerr(e)}}
-async function selfReject(rid){const r=(S.reqs||[]).find(x=>x.id===rid);if(!r||!confirm('לדחות ולמחוק את בית הכנסת שהגבאי יצר?'))return;const F=C.F;
+    if(r.sub)try{relayCall({kind:'rem',sub:r.sub,at:new Date(Date.now()+75e3).toISOString(),title:'🎉 '+sh.name+' אושר!',body:'בית הכנסת שלך מופיע עכשיו לכל הציבור. תזכו למצוות 🙏'})}catch(e){}
+    render();welcomeModal(sh.name,sh.gabbaim,r.code,r.sid)}catch(e){cerr(e)}}
+async function selfReject(rid){const r=(S.reqs||[]).find(x=>x.id===rid);if(!r||!confirm('לדחות?\nבית הכנסת יימחק, והגבאי יראה מעכשיו הודעת תקלה בכל כניסה לאפליקציה.'))return;const F=C.F;
   try{if(r.sid)await F.deleteDoc(dref('shuls',r.sid));try{await F.deleteDoc(dref('roles',r.uid))}catch(e){}await F.updateDoc(dref('shulReqs',rid),{st:'no'});toast('נדחה ונמחק');render()}catch(e){cerr(e)}}
-async function reqReject(rid){if(!confirm('לדחות את הבקשה?'))return;try{await C.F.updateDoc(dref('shulReqs',rid),{st:'no'})}catch(e){cerr(e)}}
+async function reqReject(rid){if(!confirm('לדחות?\nהגבאי יראה מעכשיו הודעת תקלה בכל כניסה לאפליקציה.'))return;try{await C.F.updateDoc(dref('shulReqs',rid),{st:'no'})}catch(e){cerr(e)}}
 async function reqDone(rid,sid,code,s){
   let rq=null;try{rq=(await C.F.getDoc(dref('shulReqs',rid))).data()}catch(e){}
   try{await C.F.updateDoc(dref('shulReqs',rid),{st:'ok',sid})}catch(e){}
   if(rq&&rq.ibId)try{await C.F.updateDoc(dref('inbox',rq.ibId),{rep:C.F.arrayUnion({by:'admin',t:`✅ בית הכנסת "${s.name}" אושר ועלה לאפליקציה!\n🔑 קוד הגבאי שלך פעיל עכשיו: ${code}\nנכנסים דרך 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד. תזכו למצוות!`,dt:Date.now()}),unU:true,unA:false,st:'done'})}catch(e){}
-  const g=(s.gabbaim||[]).find(x=>telOk(x.phone));
-  const msg=`שלום ${g?g.name:''} 🙏\nבית הכנסת *${s.name}* עלה לאפליקציית *${S.settings.appName}*!\n\n🔑 קוד הגבאי שלך: *${code}*\nנכנסים דרך 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד.\n\nתזכו למצוות על זיכוי הרבים!\n${APP_URL}`;
-  modal(`<div style="text-align:center;font-size:3rem">✅</div><h2 style="text-align:center">${esc(s.name)} עלה לאפליקציה!</h2>
-  <div class="card hl" style="text-align:center">🔑 קוד הגבאי: <b style="font-size:1.4rem">${code}</b></div>
-  ${g?`<button class="btn" style="width:100%;background:#25d366;color:#fff" onclick="window.open('https://wa.me/${waNum(g.phone)}?text='+encodeURIComponent(${JSON.stringify(msg).replace(/"/g,'&quot;')}))">💬 שליחת הקוד לגבאי בוואטסאפ</button>`:''}
-  <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal();go('shul',{id:'${s.id}'})">צפייה בבית הכנסת</button>`,'אושר!');
+  if(rq&&rq.sub)try{relayCall({kind:'rem',sub:rq.sub,at:new Date(Date.now()+75e3).toISOString(),title:'🎉 '+s.name+' אושר!',body:'בית הכנסת שלך מופיע עכשיו לכל הציבור. תזכו למצוות 🙏'})}catch(e){}
+  welcomeModal(s.name,s.gabbaim,code,sid);
 }
 /* ===== 🖨️ מרכז הדפסה ===== */
 const PR_T=[['shul','🕍','לוח תפילות ושיעורים של בית כנסת','לשבוע הקרוב – לתלות על לוח המודעות'],['shab','🕯️','זמני שבת','הדלקת נרות, צאת השבת ותפילות השבת בכל בתי הכנסת'],['day','📋','סיכום יום – כל המניינים והשיעורים','כל בתי הכנסת באזור, ליום שתבחרו'],['zmw','☀️','זמני היום לשבוע','טבלה של 7 ימים'],['month','📅','לוח חודש עברי','חגים, הילולות, מולד ואירועים']];
