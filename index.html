@@ -848,7 +848,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><div class=
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v149';
+const APP_V='ashreichem-v150';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -4024,8 +4024,9 @@ function gabSend(){
   window.open(`https://wa.me/${adminWa()}?text=`+encodeURIComponent(t));
 }
 /* ===== 📝 הרשמה עצמית של בית כנסת (גבאי ממלא – המנהל מאשר בלחיצה) ===== */
-function reqStart(){
+function reqStart(fresh){
   if(!needCloud())return;
+  if(!fresh&&U.reqDraft&&U.reqDraft.name){modal(`<p>יש טופס שמילאתם קודם: <b>${esc(U.reqDraft.name)}</b>. להמשיך ממנו?</p><button class="btn" style="width:100%" onclick="closeModal();ED=U.reqDraft;drawEd(true)">↩️ להמשיך מהטופס השמור</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="U.reqDraft=null;saveU();closeModal();reqStart(1)">טופס חדש</button>`,'טופס שמור');return}
   ED={id:'r'+uid(),_req:1,name:'',nh:'',address:'',nusach:'',access:'',gabbai:'',phone:'',notes:'',photos:[],
     gabbaim:[{name:U.name||'',phone:U.phone||'',pub:true}],
     prayers:[{id:uid(),t:'שחרית',d:'wk6',tm:'07:00',n:''},{id:uid(),t:'מנחה',d:'wk',tm:'@set-15',n:''},{id:uid(),t:'ערבית',d:'wk',tm:'@tzeit+0',n:''},
@@ -4039,7 +4040,7 @@ function areaBox(){const B={a:31.737,b:31.763,c:35.207,d:35.247};
   S.shuls.forEach(x=>{const g=shulLL(x);if(g&&Math.abs(g[0]-MAP_C[0])<.03&&Math.abs(g[1]-MAP_C[1])<.04){B.a=Math.min(B.a,g[0]-.004);B.b=Math.max(B.b,g[0]+.004);B.c=Math.min(B.c,g[1]-.004);B.d=Math.max(B.d,g[1]+.004)}});return B}
 /* 'in' / 'out' / 'unknown' – "מחוץ לאזור" רק כשבטוחים: גם השכונה במפה וגם המיקום מחוץ לתחום */
 async function areaCheck(addr){const a=String(addr||'').replace(/\(.*?\)/g,'').replace(/,?\s*ירושלים.*$/,'').trim();if(!a)return{r:'unknown'};
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=il&accept-language=he&q='+encodeURIComponent(a+', ירושלים'));const j=await r.json();const h=j&&j[0];if(!h)return{r:'unknown'};
+  try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),7000);const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=il&accept-language=he&q='+encodeURIComponent(a+', ירושלים'),{signal:ac.signal});clearTimeout(to);const j=await r.json();const h=j&&j[0];if(!h)return{r:'unknown'};
     const ll={lat:+(+h.lat).toFixed(6),lng:+(+h.lon).toFixed(6)},ad=h.address||{},where=[ad.neighbourhood,ad.suburb,ad.quarter,ad.city_district].filter(Boolean).join(' ');
     const B=areaBox(),inBox=ll.lat>=B.a&&ll.lat<=B.b&&ll.lng>=B.c&&ll.lng<=B.d,nameOk=AREA_OK.test(where);
     const city=ad.city||ad.town||ad.village||'';if(city&&!/ירושלים/.test(city))return{r:'out',where:city};
@@ -4050,7 +4051,15 @@ function outArea(where){const L=S.neighborhoods.filter(n=>n!=='__other').join(' 
   <div class="card hl" style="text-align:center"><b>🕍 רוצים אפליקציה כזו גם בשכונה שלכם?</b><br>נשמח להקים גם לכם – עם כל בתי הכנסת, זמני התפילות והמניינים של השכונה.</div>
   <button class="btn" style="width:100%;background:#25d366;color:#fff;margin-top:8px" onclick="window.open('https://wa.me/${adminWa()}?text='+encodeURIComponent('שלום, אני גבאי ואני מעוניין לשמוע פרטים על אפליקציה כזו לשכונה שלנו 🙏'))">💬 לפרטים בוואטסאפ</button>
   <div class="muted" style="text-align:center;font-size:.85rem;margin-top:8px">טעות? בית הכנסת כן נמצא באזור – בדקו את הכתובת ונסו שוב, או כתבו לנו בוואטסאפ.</div>
-  <button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="drawEd(true)">↩️ חזרה לטופס</button>`,'📍 מחוץ לאזור')}
+  <button class="btn sec sm" style="width:100%;margin-top:6px" onclick="reqFallback('הכתובת זוהתה מחוץ לאזור')">📤 בכל זאת – לשלוח את הפרטים למנהל לבדיקה</button><button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="drawEd(true)">↩️ חזרה לטופס</button>`,'📍 מחוץ לאזור')}
+/* אם משהו נכשל – הפרטים לא הולכים לאיבוד: נשלחים למנהל בוואטסאפ במלואם */
+function reqText(){const e=ED||{},G=(e.gabbaim||[]).filter(g=>g.name||g.phone);
+  return `🕍 *בקשת הצטרפות – ${e.name||''}*\n📍 ${e.address||''}${e.nh&&e.nh!=='__other'?' ('+e.nh+')':''}${e.nusach?'\n📖 נוסח: '+e.nusach:''}\n👤 ${G.map(g=>(g.name||'')+' '+(g.phone||'')).join(' · ')}\n\n🕰️ *תפילות:*\n`+(e.prayers||[]).map(p=>'• '+(p.t||'')+' '+(String(p.tm||'').startsWith('@')?relLabel(p.tm,p.d):(p.tm||p.n||''))+(p.d?' ('+({wk:'חול',wk6:'א׳-ו׳',fri:'שישי',sat:'שבת',mz:'מוצ״ש'}[p.d]||p.d)+')':'')).join('\n')+((e.events||[]).length?`\n\n📚 *שיעורים:*\n`+(e.events||[]).map(x=>'• '+(x.title||x.t||'')+' '+(x.tm||'')).join('\n'):'')}
+function reqFallback(why){try{U.reqDraft=JSON.parse(JSON.stringify(ED));saveU()}catch(e){}
+  modal(`<div style="text-align:center;font-size:2.4rem">📤</div><p style="text-align:center"><b>לא הצלחנו לשלוח מהאפליקציה</b><br><span class="muted">${esc(why||'')}</span></p>
+  <p style="text-align:center">אל דאגה – הפרטים שמילאתם לא הלכו לאיבוד. לחצו כאן והם יישלחו למנהל בוואטסאפ <b>במלואם</b>, והוא יוסיף את בית הכנסת:</p>
+  <button class="btn" style="width:100%;min-height:50px;background:#25d366;color:#fff" onclick="window.open('https://wa.me/'+adminWa()+'?text='+encodeURIComponent(reqText()))">💬 שליחת כל הפרטים למנהל</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal();drawEd&&drawEd(true)">↩️ חזרה לטופס ולנסות שוב</button>`,'הפרטים שמורים')}
 function reqValidate(){
   const e=ED;e.gabbaim=(e.gabbaim||[]).filter(g=>(g.name||'').trim()||(g.phone||'').trim());
   if(!e.name.trim())return'שם בית הכנסת';if(!e.nh)return'שכונה';if(!(e.address||'').trim()||!/\d/.test(e.address))return'כתובת מלאה (רחוב ומספר)';
@@ -4058,15 +4067,16 @@ function reqValidate(){
 }
 async function reqSubmit(){
   const miss=reqValidate();if(miss)return toast('חסר: '+miss);if(!termsChk('rqT'))return;
-  {const D=dupOf(ED);if(D.length){modal(`<div style="text-align:center;font-size:2.4rem">🕍</div><p><b>בית הכנסת הזה כבר קיים באפליקציה:</b></p><div class="card hl">${D.map(s=>`<b>${esc(s.name)}</b><div class="muted">${esc(s.address||'')}</div>`).join('<hr>')}</div><p>אין צורך למלא שוב 🙂 כדי לעדכן אותו – מבקשים <b>קוד גבאי</b>:</p><button class="btn" style="width:100%;min-height:50px" onclick="closeModal();codeReq();setTimeout(()=>{const s=$('#crS');if(s)s.value='${D[0].id}'},60)">🔑 בקשת קוד גבאי לבית הכנסת הזה</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">זה בית כנסת אחר – חזרה לטופס</button><button class="btn ghost sm" style="width:100%;margin-top:4px" onclick="ED._dupForce=1;closeModal();reqSubmit()">שליחה בכל זאת</button>`,'כבר קיים');if(!ED._dupForce)return}}const uidv=myUid();if(!uidv)return toast('רגע… מתחבר לשרת');
+  {const D=dupOf(ED);if(D.length){modal(`<div style="text-align:center;font-size:2.4rem">🕍</div><p><b>בית הכנסת הזה כבר קיים באפליקציה:</b></p><div class="card hl">${D.map(s=>`<b>${esc(s.name)}</b><div class="muted">${esc(s.address||'')}</div>`).join('<hr>')}</div><p>אין צורך למלא שוב 🙂 כדי לעדכן אותו – מבקשים <b>קוד גבאי</b>:</p><button class="btn" style="width:100%;min-height:50px" onclick="closeModal();codeReq();setTimeout(()=>{const s=$('#crS');if(s)s.value='${D[0].id}'},60)">🔑 בקשת קוד גבאי לבית הכנסת הזה</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">זה בית כנסת אחר – חזרה לטופס</button><button class="btn ghost sm" style="width:100%;margin-top:4px" onclick="ED._dupForce=1;closeModal();reqSubmit()">שליחה בכל זאת</button>`,'כבר קיים');if(!ED._dupForce)return}}let uidv=myUid();if(!uidv){toast('⏳ מתחבר לשרת…');for(let k=0;k<10&&!uidv;k++){try{if(C.auth&&!C.auth.currentUser&&C.A)await C.A.signInAnonymously(C.auth)}catch(e){}await new Promise(r=>setTimeout(r,800));uidv=myUid()}}
+  if(!uidv||!C.ok)return reqFallback('אין חיבור לשרת');
   if(ED.nh==='__other')return outArea();
   toast('📍 בודק את הכתובת…');const geo=await areaCheck(ED.address);if(geo.r==='out')return outArea(geo.where);
   if(geo.ll){ED.lat=geo.ll.lat;ED.lng=geo.ll.lng}
   const g0=ED.gabbaim[0];ED.gabbai=g0.name||'';ED.phone=g0.phone||'';U.name=g0.name||U.name;U.phone=g0.phone||U.phone;saveU();
   const gcode=String(Math.floor(100000+Math.random()*900000));let ibId='';
   try{const ib=await C.F.addDoc(col('inbox'),{uid:uidv,name:g0.name||'',phone:g0.phone||'',cat:'req',kind:'join',text:`🕍 בקשת הצטרפות: ${ED.name}\n📍 ${ED.address||''}\n👤 ${g0.name||''} ${g0.phone||''}\n🔑 קוד הגבאי שנוצר: ${gcode}`,dt:Date.now(),st:'open',rep:[],unA:true,unU:false});ibId=ib.id}catch(e){}
-  try{await C.F.addDoc(col('shulReqs'),{uid:uidv,dt:Date.now(),st:'pend',geo:geo.r,code:gcode,ibId,data:shulDoc(ED)})}catch(e){return cerr(e)}
-  U.myCodes=U.myCodes||{};U.myCodes[ED.name]=gcode;saveU();
+  try{await C.F.addDoc(col('shulReqs'),{uid:uidv,dt:Date.now(),st:'pend',geo:geo.r,code:gcode,ibId,data:shulDoc(ED)})}catch(e){console.error(e);return reqFallback('השמירה בשרת נכשלה'+(e&&e.code?' ('+e.code+')':''))}
+  U.myCodes=U.myCodes||{};U.myCodes[ED.name]=gcode;U.reqDraft=null;saveU();
   relayAdmin('req','📥 בקשת הצטרפות חדשה',ED.name||'בית כנסת');
   const nm=ED.name;closeModal();
   modal(`<div style="text-align:center;font-size:3rem">🎉</div><h2 style="text-align:center">הפרטים נשלחו בהצלחה!</h2>
