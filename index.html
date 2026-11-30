@@ -26,6 +26,16 @@ body.contrast .card,body.contrast .btn,body.contrast .chip{border:2px solid #000
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs)}
 html,body{overflow-x:hidden;max-width:100%}
+.ntf-row{display:flex;gap:8px;margin:0 0 12px}.ntf-sw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:5px 12px;min-height:37px;border-radius:12px;border:1.5px solid #cfd5dd;background:#eef0f3;color:#4b5563;font:inherit;cursor:pointer;text-align:right}
+.ntf-sw.on{background:#e8f7ee;border-color:#8fd3a8;color:#14532d}.ntf-ic{font-size:17px;line-height:1}.ntf-tx{flex:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntf-k{width:38px;height:22px;border-radius:11px;background:#b9c0ca;position:relative;flex:none;transition:.2s}.ntf-k i{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.ntf-sw.on .ntf-k{background:#1fa855}.ntf-sw.on .ntf-k i{right:18px}.ntf-g{width:42px;flex:none;border-radius:12px;border:1.5px solid #cfd5dd;background:#fff;font-size:17px;cursor:pointer;min-height:37px}
+.ntf-list{margin-top:10px}.ntf-list.dim{opacity:.45}.ntf-it{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eef0f3}.ntf-it small{display:block;color:#6b7280;font-size:.8rem}.ntf-it input{width:22px;height:22px;flex:none}
+.gd-big{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:linear-gradient(135deg,#1b3352,#24456b);color:#fff;border:0;border-radius:16px;padding:14px 16px;margin:4px 0 14px;font:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(36,69,107,.25)}
+.gd-big b{display:block;font-size:1.12rem}.gd-big small{display:block;opacity:.85;font-size:.85rem;margin-top:2px}.gd-ic{font-size:2rem}.gd-ar{margin-right:auto;font-size:1.4rem;color:#c49a2c}
+#gdO{position:fixed;inset:0;z-index:99990;background:#f5f3ee;display:flex;flex-direction:column}#gdO iframe{flex:1;border:0;width:100%;background:#f5f3ee}
+.gd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#24456b;color:#fff;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top))}
+.gd-bar button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}.gd-bar button:last-child{background:#c49a2c;color:#1b1300}
 body{margin:0;font-family:'Assistant',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:84px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--pri)}
@@ -762,7 +772,7 @@ async function hlWeekly(){try{if(!S.cloud||!C.F||!RELAY())return;const n=new Dat
   const d=await C.F.getDoc(dref('pub','hlw'));const at=d.exists()?(d.data().at||0):0;if(Date.now()-at<5*864e5)return;
   const D=hlDue();await C.F.setDoc(dref('pub','hlw'),{at:Date.now(),n:D.length},{merge:true});if(!D.length)return;
   relayCall({kind:'req',title:`🩺 ${D.length} בתי כנסת צריכים חיזוק`,body:D.slice(0,3).map(x=>x.s.name.split(/ [–-] /)[0]).join(' · ')+(D.length>3?' ועוד…':'')+' – הודעות מוכנות לשליחה מחכות לך'})}catch(e){}}
-function hlCheck(){const R=REAL_ROLE||ROLE;if(!R||R.type!=='admin'||viewingAsUser())return;const td=iso(new Date());if(U.hlAt===td)return;
+function hlCheck(){if(!ntfOk('pop'))return;const R=REAL_ROLE||ROLE;if(!R||R.type!=='admin'||viewingAsUser())return;const td=iso(new Date());if(U.hlAt===td)return;
   const D=hlDue();if(!D.length)return;setTimeout(()=>{if($('#modals').innerHTML)return;U.hlAt=td;saveU();
   modal(`<div style="text-align:center;font-size:2.4rem">🩺</div><div style="text-align:center;margin:6px 0 12px">המערכת זיהתה <b>${D.length} בתי כנסת</b> שצריכים קצת חיזוק – פרטים חסרים או שלא עודכנו מזמן.<br><span class="muted">הכנתי לכל גבאי הודעה אישית ומעודדת, מוכנה לשליחה.</span></div>
   <div class="muted" style="font-size:.85rem;margin-bottom:10px">${D.slice(0,4).map(x=>'• '+esc(x.s.name)+' – '+esc(x.I[0].l)).join('<br>')}${D.length>4?'<br>…':''}</div>
@@ -846,13 +856,13 @@ const FEATS=[
  {k:'fix',em:'✏️',t:'דיווח טעות',d:'ראיתם זמן לא נכון? מדווחים מדף בית הכנסת – וההודעה מגיעה ישר לגבאי.',h:'בדף בית הכנסת ← ✏️ דיווח טעות.',b:'🕍 לבתי הכנסת',a:"go('shuls')"},
  {k:'fav',em:'⭐',t:'בתי הכנסת שלי',d:'מסמנים ⭐ את בתי הכנסת שלכם – ורואים את התפילה הקרובה שלהם ישר במסך הבית.',h:'בבתי כנסת ← ⭐ ליד השם.',b:'🕍 לסימון',a:"go('shuls')"}
 ];
-function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><div class="muted" style="margin-bottom:10px">כל הדברים הטובים במקום אחד – עם הסבר קצר ולחיצה לנסות 🙂</div>
+function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button class="gd-big" onclick="guideFull()"><span class="gd-ic">📘</span><span><b>המדריך המלא והמפורט</b><small>כל מסך וכל כפתור – עם צילומי מסך · אפשר גם להוריד כ-PDF</small></span><span class="gd-ar">‹</span></button><div class="muted" style="margin-bottom:10px">כל הדברים הטובים במקום אחד – עם הסבר קצר ולחיצה לנסות 🙂</div>
   ${FEATS.map(f=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:flex-start"><span style="font-size:1.9rem;line-height:1">${f.em}</span><div style="flex:1"><b style="font-size:1.05rem">${f.t}</b>${f.k==='live'&&LIVE_ON()?' <span class="badge" style="background:#1fa855">פעיל אצלך ✓</span>':''}<div style="margin:4px 0;line-height:1.55">${f.d}</div><div class="muted" style="font-size:.84rem">📍 ${f.h}</div>
   <button class="btn sm" style="margin-top:8px" onclick="${f.a}">${f.b}</button></div></div></div>`).join('')}`}
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v156';
+const APP_V='ashreichem-v157';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -879,6 +889,36 @@ try{if(U.blk)setTimeout(blkShow,0)}catch(e){}
 async function reqsRejected(){if(!needCloud())return;try{const q=await C.F.getDocs(C.F.query(col('shulReqs'),C.F.where('st','==','no')));const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.dt-a.dt).slice(0,40);
   modal(L.length?L.map(r=>`<div class="row"><div class="main"><b>${esc(r.data&&r.data.name||'')}</b><span class="muted">${new Date(r.dt).toLocaleDateString('he-IL')} · ${esc(((r.data&&r.data.gabbaim)||[]).map(g=>g.name+' '+g.phone).join(' · '))}</span></div><button class="btn sec sm" style="flex:none" onclick="reqUnblock('${r.id}')">↩️ ביטול חסימה</button></div>`).join(''):'<div class="empty-msg">אין בקשות שנדחו</div>','🚫 בקשות שנדחו')}catch(e){cerr(e)}}
 async function reqUnblock(id){try{await C.F.updateDoc(dref('shulReqs',id),{st:'unb'});toast('החסימה בוטלה – בפתיחה הבאה האפליקציה תעבוד אצלו כרגיל');closeModal()}catch(e){cerr(e)}}
+
+/* ===== 🔔 מתג התראות ראשי (שורה דקה במסך הבית) + בחירה לפי סוג ===== */
+const NTF_T=[['live','🔴','עדכוני מניינים בזמן אמת','דיווחים ותשובות מהקהילה החיה'],['mny','🙋','מניין שמתארגן','קריאות לארגון מניין בשכונה'],['shul','🕍','הודעות מבתי הכנסת','שינויי זמנים ועדכונים מבתי הכנסת שסימנתם ⭐'],['rem','⏰','תזכורות אישיות','תזכורות שהגדרתם למניין, לשיעור ולפתקים'],['zr','🌅','זמני היום ותהילים','סוף זמן ק״ש, שקיעה, נרות, עומר, תהילים שבועי'],['ads','📢','לוח המודעות','מודעות חשובות שנשלחות לכולם'],['pop','💬','הודעות קופצות באפליקציה','טיפים, הסברים וחלונות עדכון בתוך האפליקציה']];
+const ntfOn=()=>U.ntfOn!==false;
+const ntfOk=k=>ntfOn()&&!((U.ntfT||{})[k]===false);
+const ntfPart=()=>NTF_T.some(t=>(U.ntfT||{})[t[0]]===false);
+function ntfBar(){const on=ntfOn(),pt=on&&ntfPart();
+  return `<div class="ntf-row"><button class="ntf-sw ${on?'on':''}" onclick="ntfToggle()" aria-pressed="${on}"><span class="ntf-ic">${on?'🔔':'🔕'}</span><span class="ntf-tx">${on?(pt?'התראות פועלות (חלקית)':'התראות פועלות'):'התראות כבויות'}</span><span class="ntf-k"><i></i></span></button><button class="ntf-g" onclick="ntfSheet()" aria-label="הגדרות התראות לפי סוג">⚙️</button></div>`}
+async function ntfPush(on){try{if(!PUSH.ok)return;const NP=NPUSH();
+  if(!on){if(PUSH.on){U.ntfPushWas=1;if(NP)await NP.optOut();else OneSignalDeferred.push(OS=>{try{OS.User.PushSubscription.optOut()}catch(e){}});PUSH.on=false}}
+  else if(U.ntfPushWas){U.ntfPushWas=0;if(NP){const r=await NP.request();PUSH.on=!!r.on}else OneSignalDeferred.push(async OS=>{try{await OS.User.PushSubscription.optIn();PUSH.on=!!OS.User.PushSubscription.optedIn}catch(e){}});setTimeout(pushTags,1500)}}catch(e){}}
+function ntfToggle(){U.ntfOn=!ntfOn();saveU();ntfPush(U.ntfOn);try{remSync()}catch(e){}toast(U.ntfOn?'🔔 ההתראות הופעלו':'🔕 כל ההתראות כבויות – שום דבר לא יקפוץ',3500);render();if($('#modals').innerHTML&&document.getElementById('ntfS'))ntfSheet()}
+function ntfType(k){U.ntfT=U.ntfT||{};U.ntfT[k]=U.ntfT[k]===false?true:false;saveU();try{pushTags()}catch(e){}try{remSync()}catch(e){}ntfSheet();render()}
+function ntfSheet(){const on=ntfOn(),T=U.ntfT||{};
+  modal(`<div id="ntfS"><button class="ntf-sw ${on?'on':''}" style="width:100%" onclick="ntfToggle()"><span class="ntf-ic">${on?'🔔':'🔕'}</span><span class="ntf-tx">כל ההתראות</span><span class="ntf-k"><i></i></span></button>
+  <div class="ntf-list ${on?'':'dim'}">${NTF_T.map(([k,em,t,d])=>`<label class="ntf-it"><span style="font-size:1.3rem">${em}</span><span style="flex:1"><b>${t}</b><small>${d}</small></span><input type="checkbox" ${T[k]===false?'':'checked'} ${on?'':'disabled'} onchange="ntfType('${k}')"></label>`).join('')}</div>
+  ${on&&PUSH.ok&&PUSH.sup&&!PUSH.on?`<div class="card" style="margin:10px 0 0;padding:10px;background:#fff8e1">📲 בטלפון הזה ההתראות עדיין לא מגיעות כשהאפליקציה סגורה. <button class="btn sm" style="margin-top:6px" onclick="closeModal();pushToggle()">🔔 הפעלה בטלפון</button></div>`:''}</div>`,'⚙️ התראות לפי סוג')}
+
+/* ===== 📘 המדריך המלא – שכבה במסך מלא עם guide/index.html (נבנה ע"י guide/build.py) ===== */
+const GUIDE_PDF='https://emona501-prog.github.io/ashreichem-israel/guide/ashreichem-israel-guide.pdf';
+function guidePdf(){const u=NAT.on?'https://docs.google.com/viewer?url='+encodeURIComponent(GUIDE_PDF):GUIDE_PDF;try{window.open(u,'_blank','noopener')}catch(e){location.href=u}}
+function guideFull(){if(document.getElementById('gdO'))return;const o=document.createElement('div');o.id='gdO';o.setAttribute('role','dialog');o.setAttribute('aria-label','המדריך המלא');
+  o.innerHTML='<div class="gd-bar"><button onclick="guideClose()">✕ סגירה</button><b>📘 המדריך המלא</b><button onclick="guidePdf()">⬇️ PDF</button></div><iframe src="guide/index.html" title="המדריך המלא"></iframe>';
+  document.body.appendChild(o);document.body.style.overflow='hidden';try{history.pushState({gd:1},'')}catch(e){}}
+function guideClose(fromPop){const o=document.getElementById('gdO');if(!o)return false;o.remove();document.body.style.overflow='';if(!fromPop){window._gdSkip=1;try{history.back()}catch(e){window._gdSkip=0}}return true}
+addEventListener('message',e=>{try{if(e.data&&e.data.guidePdf)guidePdf()}catch(x){}});
+/* ✨ מה חדש – פעם אחת לכל גרסה */
+const NEWS={id:'n157',items:['📘 המדריך המלא והמפורט – כל מסך וכל כפתור עם צילומי מסך, צפייה בתוך האפליקציה והורדה כ-PDF','🛠️ שיפורים ותיקוני באגים']};
+function newsCheck(){try{if(U.newsSeen===NEWS.id)return;if(!U.tipOpen&&!U.favs.length){U.newsSeen=NEWS.id;saveU();return}setTimeout(()=>{if($('#modals').innerHTML||document.getElementById('gdO'))return;U.newsSeen=NEWS.id;saveU();
+  modal(`<div style="line-height:1.7">${NEWS.items.map(x=>`<div style="margin:8px 0">${x}</div>`).join('')}</div><button class="btn" style="width:100%;margin-top:10px" onclick="closeModal();guideFull()">📘 לפתיחת המדריך</button><button class="btn ghost" style="width:100%;margin-top:6px" onclick="closeModal()">סגירה</button>`,'✨ מה חדש')},5500)}catch(e){}}
 /* ===== ניווט ===== */
 const NAV=[];
 function go(t,st,noPush){if(TAB==='compass'&&t!=='compass')stopCompass();
@@ -888,7 +928,7 @@ function go(t,st,noPush){if(TAB==='compass'&&t!=='compass')stopCompass();
 function goBack(){if($('#modals').innerHTML){closeModal();return}if(SAYING)sayStop();
   const p=NAV.pop();if(p){if(TAB==='compass'&&p.t!=='compass')stopCompass();TAB=p.t;ST=p.st;render();setTimeout(()=>window.scrollTo(0,p.y||0),0)}else if(TAB!=='home'){go('home',{},1)}}
 function backBtn(){if(history.state&&(history.state.nav||history.state.m))history.back();else goBack()}
-addEventListener('popstate',()=>goBack());
+addEventListener('popstate',()=>{if(window._gdSkip){window._gdSkip=0;return}if(guideClose(true))return;goBack()});
 function render(){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB||(TAB==='shul'&&b.dataset.t==='shuls')||(['hill','board','mine','zrem','admin','updates','acts','compass','zmanim','thyomi','conv','th2','mny','inbox','gab','reqs'].includes(TAB)&&b.dataset.t==='more')));
   $('#appName').textContent=S.settings.appName;document.title=S.settings.appName;
@@ -1008,9 +1048,9 @@ const liveKey=(sid,pid)=>sid+'_'+pid+'_'+iso(new Date());
 function listenLive(){if(!LIVE_ON()||C.unsub.live||!S.cloud||!C.F)return;const day=iso(new Date());
   C.unsub.live=C.F.onSnapshot(C.F.query(col('live'),C.F.where('day','==',day)),q=>{const old=LIVE;LIVE={};q.docs.forEach(d=>LIVE[d.id]=d.data());
     q.docChanges().forEach(ch=>{const v=ch.doc.data();if(ch.type==='removed'||!v)return;const mq=(U.myQ||{})[ch.doc.id];
-      if(mq&&v.qat===mq&&v.at>mq&&LIVE_ST[v.st]){delete U.myQ[ch.doc.id];saveU();const s=shul(v.sid),p=s&&(s.prayers||[]).find(x=>x.id===v.pid);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}
+      if(mq&&v.qat===mq&&v.at>mq&&LIVE_ST[v.st]){delete U.myQ[ch.doc.id];saveU();if(!ntfOk('live'))return;const s=shul(v.sid),p=s&&(s.prayers||[]).find(x=>x.id===v.pid);try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}
         modal(`<div style="text-align:center"><div style="font-size:2.6rem">${LIVE_ST[v.st][0]}</div><div style="font-size:1.35rem;font-weight:800;margin-top:6px">${LIVE_ST[v.st][1]}</div><div class="muted" style="margin-top:6px">${s?esc(String(s.name).split(/ [–-] /)[0]):''}${p?' · '+esc(p.t)+' '+esc(p.tm):''}</div><button class="btn" style="width:100%;margin-top:14px" onclick="closeModal()">👍 תודה!</button></div>`,'💬 ענו לשאלה שלכם');return}
-      if(v.uid===myUid()||U.noLive||!U.favs.includes(v.sid))return;const o=old[ch.doc.id];
+      if(v.uid===myUid()||U.noLive||!ntfOk('live')||!U.favs.includes(v.sid))return;const o=old[ch.doc.id];
       if(v.qat&&v.qat>LIVE_T0&&(!o||o.qat!==v.qat)&&!(v.at>v.qat)){const s=shul(v.sid),p=s&&(s.prayers||[]).find(x=>x.id===v.pid);if(s&&p)toast(`❓ ${String(s.name).split(/ [–-] /)[0]} · ${p.t}: מישהו שואל "${v.q}" – אתם שם? לחצו על המניין לענות`,8000);return}
       if(v.at<LIVE_T0)return;      if(o&&o.st===v.st&&o.at===v.at)return;const s=shul(v.sid),p=s&&(s.prayers||[]).find(x=>x.id===v.pid),L=LIVE_ST[v.st];if(s&&p&&L)toast(`🔴 ${String(s.name).split(/ [–-] /)[0]} · ${p.t} ${p.tm}: ${L[0]} ${L[1]}`,7000)});
     if(['find','home','shul','times'].includes(TAB))softRender()},()=>{})}
@@ -1047,7 +1087,7 @@ function liveJoin(on){U.live=!!on;U.liveAsked=1;if(on)U.noLive=false;saveU();pus
   if(on){listenLive();toast('🔴 ברוכים הבאים לקהילה החיה! סמנו ⭐ את בתי הכנסת שלכם כדי לקבל מהם עדכונים',6000)}else toast('בסדר גמור 🙂 אפשר להצטרף בכל עת מהתפריט ← הקהילה החיה');render()}
 function liveIntro(){modal(`<div class="gb-wrap"><div class="gb-bubble"><div class="gb-txt"><b>רוצים להצטרף לקהילה החיה? 🔴</b><br>מתפללים מדווחים מהמניין בזמן אמת – "התחילו", "בעמידה", "חסרים למניין" – ואפשר לשאול "התחילו כבר?" ולקבל תשובה מהשטח.<br><span class="muted" style="font-size:.9rem">מי שלא מצטרף – לא רואה את זה בכלל. אפשר לשנות בכל רגע.</span></div></div><img class="gb-rav" src="${IC.rav}" alt=""></div>
   <div class="btns" style="margin-top:8px"><button class="btn" style="flex:2;min-height:50px" onclick="liveJoin(1)">🔴 כן, אני בפנים</button><button class="btn ghost" style="flex:1" onclick="liveJoin(0)">לא תודה</button></div>`,'🔴 הקהילה החיה')}
-function liveIntroCheck(){const R=REAL_ROLE||ROLE;if(U.liveAsked||U.live!==undefined||(R&&R.type==='admin'))return;if((U.tipOpen||0)<2)return;
+function liveIntroCheck(){if(!ntfOk('pop'))return;const R=REAL_ROLE||ROLE;if(U.liveAsked||U.live!==undefined||(R&&R.type==='admin'))return;if((U.tipOpen||0)<2)return;
   setTimeout(()=>{if(TAB==='home'&&!$('#modals').innerHTML&&!gmUnread()){U.liveAsked=1;saveU();liveIntro()}},9000)}
 function liveSettings(){if(!LIVE_ON())return liveIntro();modal(`<p>אתם חברים בקהילה החיה 🔴 – רואים דיווחים ושאלות מהמניינים, ויכולים לדווח ולשאול.</p>
   <label class="sw"><span>🔔 התראות לטלפון מבתי הכנסת שסימנתם ⭐</span><input type="checkbox" ${U.noLive?'':'checked'} onchange="U.noLive=!this.checked;saveU();pushTags()"></label>
@@ -1123,6 +1163,7 @@ function home(){
   return `
   <h2>${greet()} 👋</h2>
   ${topNav()}
+  ${ntfBar()}
   ${admHome()}
   ${shabBanner()}
   ${alonWeek().length?`<button class="shb chg" style="background:linear-gradient(135deg,#5b3a1a,#a8742c)" onclick="go('alonim')"><div class="shb-ic">${ic('alon')}</div><div class="shb-x"><b>עלוני השבוע</b><span>${alonWeek().length===1?'עלון חדש':alonWeek().length+' עלונים חדשים'} – לקריאה, שיתוף והדפסה ‹</span></div></button>`:''}
@@ -1139,7 +1180,7 @@ function home(){
   ${!isStandalone()&&!NAT.on?`<button class="inst-cta" onclick="installInfo()"><img src="${IC.help}" alt=""><div><b>איך מתקינים את האפליקציה?</b><small>הסבר קצר לטלפון שלכם – חצי דקה, פעם אחת</small></div><span>‹</span></button>`:''}
   ${gabHome()}
   ${thHomeCard()}
-  ${PUSH.ok&&PUSH.sup&&!PUSH.on&&!U.pushDismiss?`<div class="card push-card" style="display:flex;align-items:center;gap:10px"><span style="font-size:1.6rem">🔔</span><div style="flex:1"><b>רוצים לקבל עדכונים מהקהילה?</b></div><button class="btn sm" onclick="pushToggle()">הפעלה</button><button class="iconbtn" style="background:var(--soft);color:var(--ink);width:34px;height:34px" aria-label="סגירה" onclick="U.pushDismiss=1;saveU();render()">✕</button></div>`:''}
+  ${ntfOn()&&PUSH.ok&&PUSH.sup&&!PUSH.on&&!U.pushDismiss?`<div class="card push-card" style="display:flex;align-items:center;gap:10px"><span style="font-size:1.6rem">🔔</span><div style="flex:1"><b>רוצים לקבל עדכונים מהקהילה?</b></div><button class="btn sm" onclick="pushToggle()">הפעלה</button><button class="iconbtn" style="background:var(--soft);color:var(--ink);width:34px;height:34px" aria-label="סגירה" onclick="U.pushDismiss=1;saveU();render()">✕</button></div>`:''}
   ${nhChips()}
   ${(()=>{const t=new Date(),hol=holidaysOn(t),pn=pinsOn(t),ad=adsOn(t),nt=notesOn(t);if(!hl.length&&!hol.length&&!pn.length&&!ad.length&&!nt.length)return'';
     return `<div class="card hl" style="cursor:pointer" onclick="openDay('${iso(t)}')"><h3 style="display:flex;align-items:center;gap:8px">${ic('cal','md')} היום בלוח</h3>
@@ -1535,7 +1576,7 @@ function limShare(){const d=limDate();const L=(U.lim||LIM_DEF).concat(LIM.flatMa
 function more(){
   const it=(em,t,act,sub='')=>`<div class="row" role="button" tabindex="0" onclick="${act}"><span class="em">${em}</span><div class="main">${t}${sub?`<div class="muted" style="font-weight:400">${sub}</div>`:''}</div><span>‹</span></div>`;
   return `<h2>☰ עוד</h2>${shareAppCard()}<div class="card menu">
-  ${it('📘','מה יש באפליקציה?',"go('guide')",'מדריך קצר לכל האפשרויות')}
+  ${it('📘','מה יש באפליקציה?',"go('guide')",'מדריך קצר + המדריך המלא עם צילומי מסך ו-PDF')}
   ${it('🔄','עדכון גרסה',"appUpdate()",'בודק ומתקין את הגרסה הכי חדשה · גרסה '+APP_V.replace(/\D+/,''))}
   ${it('📣','הציבור מוזמן',"go('invite')",'שיעור, שמחה, אזכרה, סעודת מצווה, עזרה')}
   ${it(ic('shiur','md'),'שיעורים ופעילויות',"go('acts')",'לפי קטגוריה ויום')}
@@ -1800,7 +1841,7 @@ function userTips(){const T=[],d=new Date(),k=iso(d),dw=d.getDay();
   return{ev:T,st:S0}}
 function userTipPick(){const L=userTips(),seen=U.tipSeen||{};const e=L.ev.find(x=>!seen[x.k]);if(e)return e;
   let st=L.st.filter(x=>!seen[x.k]);if(!st.length){L.st.forEach(x=>delete seen[x.k]);U.tipSeen=seen;st=L.st}return st[0]||null}
-function userTipCheck(){const R=REAL_ROLE||ROLE;if(R&&R.type==='admin')return;U.tipOpen=(U.tipOpen||0)+1;saveU();if(U.tipOpen<3)return;
+function userTipCheck(){if(!ntfOk('pop'))return;const R=REAL_ROLE||ROLE;if(R&&R.type==='admin')return;U.tipOpen=(U.tipOpen||0)+1;saveU();if(U.tipOpen<3)return;
   const now=Date.now(),last=U.tipAt||0;if(now-(U.gabTipAt||0)<864e5)return;const m=userTipPick();if(!m)return;
   if(now-last<(m.ev?20*36e5:2*864e5))return;
   setTimeout(()=>{if(TAB==='home'&&!$('#modals').innerHTML&&!gmUnread())userTip(m)},6000)}
@@ -1826,7 +1867,7 @@ function codesCard(){const G=codeGroups();
   <div class="muted" style="font-size:.85rem;margin-top:6px">לחצו לרשימה המלאה ולשליחה בוואטסאפ ‹</div></div>`}
 function gabPh(s){const g=(s.gabbaim||[]).find(x=>telOk(x.phone||''));return g?g:null}
 function codeInvite(sid){const s=shul(sid),g=gabPh(s);if(!g)return toast('אין טלפון של גבאי – הוסיפו בעריכת בית הכנסת');
-  const t=`שלום ${g.name||''} 👋\nבית הכנסת "${s.name}" כבר מופיע באפליקציית *אשריכם ישראל* 🕍\n\nכדי שתוכלו לעדכן לבד את זמני התפילות, מקבלים קוד גבאי אישי:\n1️⃣ נכנסים לקישור: ${APP_URL}?v=gab\n2️⃣ לוחצים "🔑 בית הכנסת שלי כבר מופיע באפליקציה"\n3️⃣ ממלאים שם וטלפון – ותקבלו קוד 🙏\n\nלשאלות: ✉️ "הודעות" בתוך האפליקציה`;
+  const t=`שלום ${g.name||''} 👋\nבית הכנסת "${s.name}" כבר מופיע באפליקציית *אשריכם ישראל* 🕍\n\nכדי שתוכלו לעדכן לבד את זמני התפילות, מקבלים קוד גבאי אישי:\n1️⃣ נכנסים לקישור: ${APP_URL}?v=gab\n2️⃣ לוחצים "🔑 בית הכנסת שלי כבר מופיע באפליקציה"\n3️⃣ ממלאים שם וטלפון – ותקבלו קוד 🙏\n\nלשאלות: 📮 "תיבת הודעות למנהל" באפליקציה`;
   window.open('https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent(t),'_blank')}
 function codeResend(sid){const s=shul(sid),g=gabPh(s),c=codeOf(sid);if(!c)return toast('הקוד לא נטען – נסו שוב בעוד רגע');if(!g)return toast('אין טלפון של גבאי – הוסיפו בעריכת בית הכנסת');
   const t=`שלום ${g.name||''} 👋\nתזכורת – הקוד האישי שלך ל"${s.name}" באפליקציה *אשריכם ישראל*:\n\n🔑 *${c}*\n\nאיך נכנסים: פותחים את האפליקציה ← לוחצים על המפתח 🔑 למעלה ← בוחרים את בית הכנסת ← כותבים את הקוד ← "כניסה".\n${APP_URL}\n\nאחרי הכניסה אפשר לעדכן את זמני התפילות לבד. תודה רבה! 🙏`;
@@ -1876,7 +1917,7 @@ function codesV(){if(!window._secTry&&(!C.secrets||!Object.keys(C.secrets).lengt
   ${G.wait.map(s=>row(s,gabPh(s)?`<div class="btns" style="flex:none;flex-direction:column;gap:4px"><button class="btn sm" style="background:#1fa855" onclick="codeResend('${s.id}')">📤 שליחת הקוד</button>${codeSent(s.id)?'':`<button class="btn ghost sm" onclick="codeMarkSent('${s.id}').then(()=>{toast('✔️ סומן כנשלח');render()})">✔️ כבר שלחתי</button>`}</div>`:`<button class="btn sec sm" style="flex:none" onclick="editShul('${s.id}')">✏️</button>`)).join('')||'<div class="muted">כולם נכנסו 🎉</div>'}</div>
   <div class="card"><h3>✅ נכנסו (${G.act.length})</h3>${G.act.map(s=>row(s,'')).join('')||'<div class="muted">עוד אף אחד</div>'}</div>
   <div class="muted" style="font-size:.78rem;text-align:center;margin:10px">💡 "נכנסו" נספר מהיום והלאה – גבאי שנכנס בעבר יופיע כאן ברגע שיפתח את האפליקציה שוב.</div>`}
-function gabTipCheck(){listenGM();gInMark();const R=REAL_ROLE||ROLE;if(!R||R.type!=='gabbai'||!S.cloud)return;if(Date.now()-(U.gabTipAt||0)<7*864e5)return;setTimeout(()=>{if(TAB==='home'&&!$('#modals').innerHTML)gabTip()},3000)}
+function gabTipCheck(){if(!ntfOk('pop'))return;listenGM();gInMark();const R=REAL_ROLE||ROLE;if(!R||R.type!=='gabbai'||!S.cloud)return;if(Date.now()-(U.gabTipAt||0)<7*864e5)return;setTimeout(()=>{if(TAB==='home'&&!$('#modals').innerHTML)gabTip()},3000)}
 /* ===== אזור אישי ===== */
 function favHome(){const L=S.shuls.filter(s=>U.favs.includes(s.id));if(!L.length)return'';
   return `<div class="card fav-home"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">⭐ בתי הכנסת המועדפים שלי</h3><button class="btn ghost sm" onclick="go('mine')">ניהול ‹</button></div>
@@ -1910,17 +1951,17 @@ function remind(sid,kind,id,once){
 function askNotif(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}
 function addRem(){const r=window._r,once=$('#roC .chip.on').dataset.v==='1';if(once&&!r._nx)return toast('אין מועד קרוב לתפילה הזו');
   U.rem.push({id:uid(),title:r.title,tm:r.tm,d:r.d,sid:r.sid,before:+$('#rbC .chip.on').dataset.v,once:once?r._nx:''});saveU();closeModal();toast(once?'⏰ אזכיר לך הפעם':'⏰ התזכורת הקבועה נשמרה');askNotif();remSync()}
-function notify(msg,sys=true){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+function notify(msg,sys=true){if(!ntfOn())return;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
   if(sys&&'Notification'in window&&Notification.permission==='granted'){if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('⏰ תזכורת',{body:msg,icon:'icon-192.png',tag:'rem-'+msg})).catch(()=>{try{new Notification('⏰ תזכורת',{body:msg})}catch(e){}});else try{new Notification('⏰ תזכורת',{body:msg})}catch(e){}}
   toast('⏰ '+msg,6000)}
 function checkRem(){
   const d=new Date(),day=d.getDay(),nm=nowMin(),key=d.toDateString();
   const today=iso(d);let ch=false;
-  U.rem.forEach(r=>{if(r.once&&r.once!==today)return;if(!DAYSETS[r.d]?.d.includes(day))return;const tm=resolveTm(r.tm,d);if(!tm)return;const at=toMin(tm)-r.before;const k=r.id+key;
-    if(nm>=at&&nm<=toMin(tm)&&!U.fired[k]){U.fired[k]=1;notify(`${r.title} בשעה ${tm}`,!(U.sched&&U.sched[r.id+'|'+today]));if(r.once)r._done=1;ch=true}});
+  const RQ=ntfOk('rem');U.rem.forEach(r=>{if(r.once&&r.once!==today)return;if(!DAYSETS[r.d]?.d.includes(day))return;const tm=resolveTm(r.tm,d);if(!tm)return;const at=toMin(tm)-r.before;const k=r.id+key;
+    if(nm>=at&&nm<=toMin(tm)&&!U.fired[k]){U.fired[k]=1;if(RQ)notify(`${r.title} בשעה ${tm}`,!(U.sched&&U.sched[r.id+'|'+today]));if(r.once)r._done=1;ch=true}});
   if(U.rem.some(r=>r._done||(r.once&&r.once<today))){U.rem=U.rem.filter(r=>!r._done&&!(r.once&&r.once<today));ch=true}if(ch)saveU();
   try{zrCheck()}catch(e){}
-  notesOn(d).forEach(n=>{if(!n.tm)return;const k='n'+n.id;if(nm>=toMin(n.tm)-(n.before||0)&&nm<=toMin(n.tm)+5&&!U.fired[k]){U.fired[k]=1;saveU();notify(n.text+' · '+n.tm)}});
+  notesOn(d).forEach(n=>{if(!n.tm)return;const k='n'+n.id;if(nm>=toMin(n.tm)-(n.before||0)&&nm<=toMin(n.tm)+5&&!U.fired[k]){U.fired[k]=1;saveU();if(RQ)notify(n.text+' · '+n.tm)}});
 }
 
 /* ===== 🔔 תזכורות זמנים: זמני היום · הדלקת נרות · נר חנוכה · ספירת העומר ===== */
@@ -1946,7 +1987,7 @@ function zrOcc(days){const c=zrCfg(),o=[],now=Date.now();
   return o.sort((a,b)=>a.at-b.at)}
 function hebNumVal(s){const v={'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9};return v[String(s).replace(/[׳״']/g,'')[0]]||1}
 function zrBeep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),g=a.createGain();g.gain.value=.12;g.connect(a.destination);[0,.35,.7].forEach((t,i)=>{const o=a.createOscillator();o.frequency.value=[880,1175,1568][i];o.connect(g);o.start(a.currentTime+t);o.stop(a.currentTime+t+.25)})}catch(e){}}
-function zrFire(o,sys){const m=zrCfg().mode;
+function zrFire(o,sys){if(!ntfOk('zr'))return;const m=zrCfg().mode;
   if(m==='full'||m==='vib')try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}
   if(m==='full'||m==='snd')zrBeep();
   if(sys&&m!=='pop'&&document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(o.title,{body:o.body,icon:'icon-192.png',badge:'icon-192.png',tag:o.key,silent:m==='vib'})).catch(()=>{});
@@ -2551,10 +2592,10 @@ function remOcc(r,days){const o=[],now=Date.now();for(let i=0;i<=days;i++){const
 const osSub=()=>{try{if(NPUSH())return PUSH.id||'';return window.OneSignal?.User?.PushSubscription?.id||''}catch(e){return''}};
 async function relayCall(o){const u=RELAY();if(!u)return null;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)});const t=await r.text();try{return JSON.parse(t)}catch(e){return{raw:t}}}catch(e){try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)})}catch(e2){}return null}}
 let _remSyncing=false;
-async function remSync(){if(_remSyncing||!RELAY()||!PUSH.on)return;const sub=osSub();if(!sub)return;_remSyncing=true;
-  try{U.sched=U.sched||{};const want={};U.rem.forEach(r=>remOcc(r,2).forEach(o=>want[o.key]={at:o.at,title:'⏰ '+r.title,body:`בשעה ${o.tm} · עוד ${r.before} דקות`}));
-    if(U.zr&&zrCfg().mode!=='pop')zrOcc(2).forEach(o=>{if(o.at.getTime()>Date.now()+60000)want[o.key]={at:o.at,title:o.title,body:o.body}});
-    if(U.thRem!==false){const t=dateForDay(4);t.setHours(20,15,0,0);if(t.getTime()>Date.now()+6e4&&t-Date.now()<2.9*864e5)want['thw'+iso(t)]={at:t,title:'📖 תהילים מחולק – כל אחד פרק',body:'קחו פרק אחד ותשתתפו בספר תהילים שלם של הקהילה – כמה דקות, זכות גדולה 🙏'}}
+async function remSync(){if(_remSyncing||!RELAY()||(!PUSH.on&&ntfOn()))return;const sub=osSub();if(!sub)return;_remSyncing=true;
+  try{U.sched=U.sched||{};const want={};if(ntfOk('rem'))U.rem.forEach(r=>remOcc(r,2).forEach(o=>want[o.key]={at:o.at,title:'⏰ '+r.title,body:`בשעה ${o.tm} · עוד ${r.before} דקות`}));
+    if(ntfOk('zr')&&U.zr&&zrCfg().mode!=='pop')zrOcc(2).forEach(o=>{if(o.at.getTime()>Date.now()+60000)want[o.key]={at:o.at,title:o.title,body:o.body}});
+    if(ntfOk('zr')&&U.thRem!==false){const t=dateForDay(4);t.setHours(20,15,0,0);if(t.getTime()>Date.now()+6e4&&t-Date.now()<2.9*864e5)want['thw'+iso(t)]={at:t,title:'📖 תהילים מחולק – כל אחד פרק',body:'קחו פרק אחד ותשתתפו בספר תהילים שלם של הקהילה – כמה דקות, זכות גדולה 🙏'}}
     for(const[k,w]of Object.entries(want)){if(U.sched[k])continue;const res=await relayCall({kind:'rem',sub,at:w.at.toISOString(),title:w.title,body:w.body});U.sched[k]={id:res?.id||'',at:w.at.getTime()}}
     for(const[k,v]of Object.entries(U.sched)){if(v.at<Date.now()-36e5){delete U.sched[k];continue}if(!want[k]&&v.at>Date.now()){if(v.id)await relayCall({kind:'cancel',id:v.id});delete U.sched[k]}}
     saveU()}finally{_remSyncing=false}}
@@ -3551,7 +3592,7 @@ async function cloudInit(){
       REAL_ROLE=role;shFilter();let va=false;try{va=localStorage.getItem(VIEWAS)==='1'}catch(e){}ROLE=role&&va?null:role;ibListen(u);
       if(role&&role.type==='admin'){try{localStorage.setItem(ADEV,'1')}catch(e){}listenAdmin();loadSecrets();loadStats()}else stopAdmin();
       if(role&&role.type==='gabbai'){const s=shul(role.sid);if(s&&missingOf(s).length)setTimeout(()=>toast('⚠️ חסרים פרטים בבית הכנסת שלך: '+missingOf(s).join(', ')),1200)}
-      countVisit();softRender();setTimeout(gabTipCheck,2500);setTimeout(()=>{try{hlCheck()}catch(e){}},4000);setTimeout(verCheck,5000);setTimeout(blkCheck,2000);setTimeout(hlWeekly,9000);apkUpdCheck();setTimeout(()=>{try{liveIntroCheck()}catch(e){}try{if(!U.liveAsked||U.live!==undefined)userTipCheck()}catch(e){}},3000);
+      countVisit();softRender();setTimeout(gabTipCheck,2500);setTimeout(()=>{try{hlCheck()}catch(e){}},4000);setTimeout(verCheck,5000);newsCheck();setTimeout(blkCheck,2000);setTimeout(hlWeekly,9000);apkUpdCheck();setTimeout(()=>{try{liveIntroCheck()}catch(e){}try{if(!U.liveAsked||U.live!==undefined)userTipCheck()}catch(e){}},3000);
     });
   }catch(e){console.warn('cloud off',e)}
 }
@@ -3915,7 +3956,7 @@ function mnyCard(m,full){
 /* ===== 🙋 מניין מתארגן – חלון מהבהב בתוך האפליקציה (בכל מסך) ===== */
 function mnyPopPick(){const now=Date.now(),me=myUid(),H=U.mnyHide||{};
   return mnyList().filter(m=>!H[m.id]&&m.uid!==me&&!(m.j||{})[me]&&m.at>now-10*6e4&&m.at<now+12*36e5&&mnyCnt(m)<10)[0]}
-function mnyPop(){let el=document.getElementById('mnyPop');const m=mnyPopPick();
+function mnyPop(){if(!ntfOk('mny')){const e=document.getElementById('mnyPop');if(e)e.remove();return}let el=document.getElementById('mnyPop');const m=mnyPopPick();
   if(!m||TAB==='mny'){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='mnyPop';el.setAttribute('role','alert');document.body.appendChild(el)}
   if(el.dataset.id===m.id&&el.dataset.n===String(mnyCnt(m)))return;el.dataset.id=m.id;el.dataset.n=String(mnyCnt(m));
@@ -4036,7 +4077,7 @@ function gabV(){return `<button class="gab-code" onclick="codeReq()"><span>🔑<
   <button class="btn" style="width:100%;margin-top:12px;background:#25d366;color:#fff;min-height:52px;font-size:1.05rem" onclick="gabSend()">📨 שליחה למנהל האפליקציה</button>
   <div class="muted" style="margin-top:8px">📎 רוצים לצרף צילום של לוח הזמנים? הכי קל – דרך <b>"הוספת בית כנסת"</b> עם ההדבקה החכמה, שקוראת את הזמנים מהתמונה לבד.</div></div>`}
 /* 📨 פנייה למנהל – רק דרך הודעות המערכת באפליקציה (בלי טלפון) */
-function adminMsgUi(text,cat){modal(`<div class="muted" style="margin-bottom:6px">ההודעה תישלח למנהל דרך מערכת ההודעות של האפליקציה. התשובה תגיע אליכם לכאן – ל✉️ "הודעות".</div>
+function adminMsgUi(text,cat){modal(`<div class="muted" style="margin-bottom:6px">ההודעה תישלח למנהל דרך מערכת ההודעות של האפליקציה. התשובה תגיע אליכם לכאן – ב"📮 תיבת הודעות למנהל".</div>
   <textarea class="inp" id="amT" rows="8" maxlength="1500" style="font-size:.9rem;line-height:1.5">${esc(text||'')}</textarea>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f">שם</label><input class="inp" id="amN" value="${esc(U.name||'')}" maxlength="40"></div><div><label class="f">טלפון (לא חובה)</label><input class="inp" id="amP" inputmode="tel" value="${esc(U.phone||'')}" maxlength="20"></div></div>
   <button class="btn" style="width:100%;margin-top:12px;min-height:50px" onclick="adminMsgGo('${cat||'other'}')">📨 שליחה למנהל</button>
@@ -4045,7 +4086,7 @@ async function adminMsgGo(cat){const t=$('#amT').value.trim();if(t.length<3)retu
   let uid=myUid();for(let k=0;k<8&&!uid;k++){await new Promise(r=>setTimeout(r,700));uid=myUid()}if(!uid)return toast('אין חיבור לשרת – נסו שוב בעוד רגע (הטקסט נשמר כאן)');
   const name=$('#amN').value.trim(),phone=$('#amP').value.trim();U.name=name||U.name;U.phone=phone||U.phone;saveU();
   try{await C.F.addDoc(col('inbox'),{uid,name,phone,cat:['req','fix','ad','other'].includes(cat)?cat:'other',text:t,dt:Date.now(),st:'open',rep:[],unA:true,unU:false});relayAdmin('inbox','📮 הודעה חדשה מ'+(name||'משתמש'),t);closeModal();
-    modal(`<div style="text-align:center;font-size:2.6rem">📨</div><p style="text-align:center"><b>ההודעה נשלחה למנהל!</b><br>התשובה תופיע אצלכם ב✉️ "הודעות" באפליקציה.</p><button class="btn" style="width:100%" onclick="closeModal()">סגירה</button>`,'נשלח')}catch(e){cerr(e)}}
+    modal(`<div style="text-align:center;font-size:2.6rem">📨</div><p style="text-align:center"><b>ההודעה נשלחה למנהל!</b><br>התשובה תופיע אצלכם ב"📮 תיבת הודעות למנהל" באפליקציה.</p><button class="btn" style="width:100%" onclick="closeModal()">סגירה</button>`,'נשלח')}catch(e){cerr(e)}}
 function gabSend(){
   const s=$('#gbS').value.trim(),n=$('#gbN').value.trim();if(!s)return toast('נא לכתוב את שם בית הכנסת');
   U.name=n||U.name;U.phone=$('#gbP').value.trim()||U.phone;saveU();
@@ -4165,7 +4206,7 @@ function reqApprove(rid,edit){
   ED.prayers=(ED.prayers||[]).map(p=>({...p,id:p.id||uid()}));ED.events=(ED.events||[]).map(x=>({...x,id:x.id||uid()}));
   if(edit)drawEd(true);else saveShul();
 }
-function welcomeMsg(nm,gname,code){return `שלום ${gname||'לגבאי היקר'} 🌸\n\nאנו שמחים להודיע לך ש*${nm}* הצטרף רשמית לקהילת *${S.settings.appName||'אשריכם ישראל'}*! 🎉🕍\n\nמעכשיו כל המתפללים בשכונה רואים את זמני התפילות, השיעורים וההודעות של בית הכנסת – ישר מהטלפון.\n\n🔑 קוד הגבאי שלך: *${code}*\n(לכניסה מטלפון אחר: 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד)\n\n✏️ כדאי לשמור את הזמנים מעודכנים – כל עדכון קטן מביא עוד מתפללים למניין.\n📸 טיפ: אפשר לעדכן זמנים פשוט מצילום של לוח הזמנים ("הדבקה חכמה").\n\nאשריך על הזיכוי הרבים! 🙏\nצוות ${S.settings.appName||'אשריכם ישראל'}\n${APP_URL}\n\n*⚠️ זוהי הודעת מערכת אוטומטית – נא לא להשיב להודעה זו.*\n_לפניות: ✉️ "הודעות" בתוך האפליקציה_`}
+function welcomeMsg(nm,gname,code){return `שלום ${gname||'לגבאי היקר'} 🌸\n\nאנו שמחים להודיע לך ש*${nm}* הצטרף רשמית לקהילת *${S.settings.appName||'אשריכם ישראל'}*! 🎉🕍\n\nמעכשיו כל המתפללים בשכונה רואים את זמני התפילות, השיעורים וההודעות של בית הכנסת – ישר מהטלפון.\n\n🔑 קוד הגבאי שלך: *${code}*\n(לכניסה מטלפון אחר: 🔑 למעלה ← בוחרים את בית הכנסת ← מקלידים את הקוד)\n\n✏️ כדאי לשמור את הזמנים מעודכנים – כל עדכון קטן מביא עוד מתפללים למניין.\n📸 טיפ: אפשר לעדכן זמנים פשוט מצילום של לוח הזמנים ("הדבקה חכמה").\n\nאשריך על הזיכוי הרבים! 🙏\nצוות ${S.settings.appName||'אשריכם ישראל'}\n${APP_URL}\n\n*⚠️ זוהי הודעת מערכת אוטומטית – נא לא להשיב להודעה זו.*\n_לפניות: 📮 "תיבת הודעות למנהל" באפליקציה_`}
 function welcomeModal(nm,gs,code,sid){const g=(gs||[]).find(x=>telOk(x.phone)),msg=welcomeMsg(nm,g&&g.name,code);window._wm=msg;
   modal(`<div style="text-align:center;font-size:2.6rem">✅</div><h2 style="text-align:center;margin:4px 0">${esc(nm)} אושר!</h2><div class="muted" style="text-align:center;margin-bottom:8px">בית הכנסת מופיע עכשיו לכל הציבור. הגבאי קיבל הודעה באפליקציה${g?' – ונשאר רק לשלוח לו את הודעת הברכה בוואטסאפ:':'.'}</div>
   <textarea class="inp" id="wmT" rows="9" style="font-size:.85rem;line-height:1.45">${esc(msg)}</textarea>
@@ -4331,7 +4372,7 @@ function termsChk(id){const c=$('#'+id);if(c&&!c.checked){toast('יש לאשר �
 const IB_CAT=[['idea','💡','הצעה / רעיון'],['req','🙏','בקשה'],['info','➕','להוסיף / לתקן מידע'],['bug','🐞','תקלה באפליקציה'],['other','💬','אחר']];
 const ibCat=k=>IB_CAT.find(c=>c[0]===k)||IB_CAT[4];
 /* 🎉 גבאי שבית הכנסת שלו אושר – הודעה על כל המסך בכניסה הבאה (גם בלי התראות בטלפון) */
-function joinPop(){try{const m=(S.ibMine||[]).find(x=>x.kind==='join'&&x.unU&&(x.rep||[]).some(r=>r.by==='admin'));if(!m)return;U.jpSeen=U.jpSeen||{};if(U.jpSeen[m.id])return;
+function joinPop(){try{if(!ntfOn())return;const m=(S.ibMine||[]).find(x=>x.kind==='join'&&x.unU&&(x.rep||[]).some(r=>r.by==='admin'));if(!m)return;U.jpSeen=U.jpSeen||{};if(U.jpSeen[m.id])return;
   if($('#modals').innerHTML)return setTimeout(joinPop,3000);U.jpSeen[m.id]=1;saveU();const r=(m.rep||[]).filter(x=>x.by==='admin').pop();
   try{C.F.updateDoc(dref('inbox',m.id),{unU:false})}catch(e){}
   modal(`<div style="text-align:center;padding:10px 4px;min-height:72vh;display:flex;flex-direction:column;justify-content:center"><div style="font-size:4rem;line-height:1.1">🎉</div><h2 style="margin:10px 0">מזל טוב!</h2>
@@ -4417,7 +4458,7 @@ if(location.protocol==='https:'&&!NPUSH())OneSignalDeferred.push(async OS=>{
     pushTags();softRender();setTimeout(remSync,3000);
   }catch(e){console.warn('push',e)}
 });
-function pushTags(){if(!PUSH.ok||!PUSH.on)return;const NP=NPUSH();(NP?(f=>f(null)):(f=>OneSignalDeferred.push(f)))(OS=>{const t={nh:U.nh||'all'};S.shuls.forEach(s=>t['f_'+s.id]=U.favs.includes(s.id)?'1':'');const RR=REAL_ROLE||ROLE;if(RR&&RR.type==='gabbai')t.gabbai=RR.sid;if(RR&&RR.type==='admin')t.admin='1';t.nomny=U.noMny?'1':'';t.nolive=(U.noLive||!LIVE_ON())?'1':'';
+function pushTags(){if(!PUSH.ok||!PUSH.on)return;const NP=NPUSH();(NP?(f=>f(null)):(f=>OneSignalDeferred.push(f)))(OS=>{const t={nh:U.nh||'all'};S.shuls.forEach(s=>t['f_'+s.id]=U.favs.includes(s.id)&&ntfOk('shul')?'1':'');const RR=REAL_ROLE||ROLE;if(RR&&RR.type==='gabbai')t.gabbai=RR.sid;if(RR&&RR.type==='admin')t.admin='1';t.nomny=(U.noMny||!ntfOk('mny'))?'1':'';t.nolive=(U.noLive||!LIVE_ON()||!ntfOk('live'))?'1':'';t.noad=ntfOk('ads')?'':'1';
   const add={},del=[];Object.entries(t).forEach(([k,v])=>v?add[k]=v:del.push(k));if(NP){NP.setTags({add,del}).catch(()=>{});return}try{OS.User.addTags(add);if(del.length)OS.User.removeTags(del)}catch(e){}})}
 function pushToggle(){
   const NP=NPUSH();
@@ -4430,7 +4471,7 @@ function pushToggle(){
 }
 function pushOldApk(){modal(`<h3>🔔 כדי לקבל התראות – עדכנו את האפליקציה</h3><div class="muted" style="margin:8px 0">בגרסה החדשה של האפליקציה יש התראות אמיתיות לטלפון, גם כשהיא סגורה. מורידים ומתקינים מעל הקיימת – שום דבר לא נמחק.</div><a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://github.com/emona501-prog/ashreichem-israel/releases/latest/download/ashreichem-israel.apk" target="_blank" rel="noopener">⬇️ הורדת הגרסה החדשה</a><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`)}
 /* 📲 משתמשים עם גרסת APK ישנה (בלי התראות אמיתיות) – חלון עדכון. "אחר כך" = שוב בעוד 5 ימים */
-function apkUpdCheck(){try{if(!NAT.on||NPUSH())return;if(Date.now()-(U.apkUpdAt||0)<5*864e5)return;setTimeout(()=>{if($('#modals').innerHTML)return;U.apkUpdAt=Date.now();saveU();
+function apkUpdCheck(){try{if(!ntfOk('pop'))return;if(!NAT.on||NPUSH())return;if(Date.now()-(U.apkUpdAt||0)<5*864e5)return;setTimeout(()=>{if($('#modals').innerHTML)return;U.apkUpdAt=Date.now();saveU();
   modal(`<div style="text-align:center;font-size:2.6rem">🔔</div><div style="text-align:center;margin:6px 0 10px"><b>חדש! התראות ישר לטלפון</b><br>עדכנו את האפליקציה וקבלו התראה – גם כשהיא סגורה – על:</div>
   <div class="muted" style="margin-bottom:10px;line-height:1.7">🙋 מניין שמתארגן לידכם<br>🔴 דיווחים מהקהילה החיה<br>⏰ תזכורות לתפילות, נרות וזמנים<br>📢 הודעות חשובות מבתי הכנסת</div>
   <a class="btn" style="display:block;text-align:center;text-decoration:none;min-height:48px;background:#1fa855" href="${APK_URL}" target="_blank" rel="noopener" onclick="setTimeout(closeModal,300)">⬇️ להורדת העדכון</a>

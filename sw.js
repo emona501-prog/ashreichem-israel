@@ -1,8 +1,8 @@
 // התראות דחיפה (OneSignal)
 try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')}catch(e){}
 // אשריכם ישראל – עבודה גם בלי אינטרנט. תמיד מנסה קודם את הגרסה החדשה מהרשת.
-const C='ashreichem-v156';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./favicon.png','./learning.js'];
+const C='ashreichem-v157';
+const CORE=['./','./index.html','./guide/index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./favicon.png','./learning.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>{swClear();return self.clients.claim()}))});
 self.addEventListener('fetch',e=>{

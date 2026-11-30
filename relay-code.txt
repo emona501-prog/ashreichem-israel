@@ -158,7 +158,7 @@ function adPush(id, c) {
   const title = ('📢 ' + String(a.title || 'מודעה חדשה')).slice(0, 80);
   const body = (String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'לחצו לצפייה במודעה');
   const msg = { app_id: APP_ID, headings: { en: title, he: title }, contents: { en: body, he: body }, url: APP_URL + '?ad=' + id,
-    included_segments: ['Total Subscriptions'], ttl: 86400 };
+    filters: [{ field: 'tag', key: 'noad', relation: 'not_exists' }], ttl: 86400 };
   const r = UrlFetchApp.fetch('https://api.onesignal.com/notifications', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Key ' + OS_KEY }, payload: JSON.stringify(msg) });
   const j = JSON.parse(r.getContentText() || '{}');
