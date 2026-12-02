@@ -862,7 +862,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v158';
+const APP_V='ashreichem-v159';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -891,7 +891,7 @@ async function reqsRejected(){if(!needCloud())return;try{const q=await C.F.getDo
 async function reqUnblock(id){try{await C.F.updateDoc(dref('shulReqs',id),{st:'unb'});toast('החסימה בוטלה – בפתיחה הבאה האפליקציה תעבוד אצלו כרגיל');closeModal()}catch(e){cerr(e)}}
 
 /* ===== 🔔 מתג התראות ראשי (שורה דקה במסך הבית) + בחירה לפי סוג ===== */
-const NTF_T=[['live','🔴','עדכוני מניינים בזמן אמת','דיווחים ותשובות מהקהילה החיה'],['mny','🙋','מניין שמתארגן','קריאות לארגון מניין בשכונה'],['shul','🕍','הודעות מבתי הכנסת','שינויי זמנים ועדכונים מבתי הכנסת שסימנתם ⭐'],['rem','⏰','תזכורות אישיות','תזכורות שהגדרתם למניין, לשיעור ולפתקים'],['zr','🌅','זמני היום ותהילים','סוף זמן ק״ש, שקיעה, נרות, עומר, תהילים שבועי'],['ads','📢','לוח המודעות','מודעות חשובות שנשלחות לכולם'],['pop','💬','הודעות קופצות באפליקציה','טיפים, הסברים וחלונות עדכון בתוך האפליקציה']];
+const NTF_T=[['live','🔴','עדכוני מניינים בזמן אמת','דיווחים ותשובות מהקהילה החיה'],['mny','🙋','מניין שמתארגן','קריאות לארגון מניין בשכונה'],['shul','🕍','הודעות מבתי הכנסת','שינויי זמנים ועדכונים מבתי הכנסת שסימנתם ⭐'],['rem','⏰','תזכורות אישיות','תזכורות שהגדרתם למניין, לשיעור ולפתקים'],['zr','🌅','זמני היום ותהילים','סוף זמן ק״ש, שקיעה, נרות, עומר, תהילים שבועי'],['wk','🕯️','עדכון שבועי','ביום שישי: הדלקת נרות וצאת שבת · במוצ״ש: לוח השיעורים לשבוע'],['ads','📢','לוח המודעות','מודעות חשובות שנשלחות לכולם'],['pop','💬','הודעות קופצות באפליקציה','טיפים, הסברים וחלונות עדכון בתוך האפליקציה']];
 const ntfOn=()=>U.ntfOn!==false;
 const ntfOk=k=>ntfOn()&&!((U.ntfT||{})[k]===false);
 const ntfPart=()=>NTF_T.some(t=>(U.ntfT||{})[t[0]]===false);
@@ -916,7 +916,7 @@ function guideFull(){if(document.getElementById('gdO'))return;const o=document.c
 function guideClose(fromPop){const o=document.getElementById('gdO');if(!o)return false;o.remove();document.body.style.overflow='';if(!fromPop){window._gdSkip=1;try{history.back()}catch(e){window._gdSkip=0}}return true}
 addEventListener('message',e=>{try{if(e.data&&e.data.guidePdf)guidePdf()}catch(x){}});
 /* ✨ מה חדש – פעם אחת לכל גרסה */
-const NEWS={id:'n157',items:['📘 המדריך המלא והמפורט – כל מסך וכל כפתור עם צילומי מסך, צפייה בתוך האפליקציה והורדה כ-PDF','🛠️ שיפורים ותיקוני באגים']};
+const NEWS={id:'n158',items:['🕯️ עדכון שבועי: ביום שישי – שעת הדלקת נרות וצאת שבת, ובמוצאי שבת – לוח השיעורים לשבוע הקרוב (אפשר לכבות בהגדרות ההתראות 🔔)','🛠️ שיפורים ותיקוני באגים']};
 function newsCheck(){try{if(U.newsSeen===NEWS.id)return;if(!U.tipOpen&&!U.favs.length){U.newsSeen=NEWS.id;saveU();return}setTimeout(()=>{if($('#modals').innerHTML||document.getElementById('gdO'))return;U.newsSeen=NEWS.id;saveU();
   modal(`<div style="line-height:1.7">${NEWS.items.map(x=>`<div style="margin:8px 0">${x}</div>`).join('')}</div><button class="btn" style="width:100%;margin-top:10px" onclick="closeModal();guideFull()">📘 לפתיחת המדריך</button><button class="btn ghost" style="width:100%;margin-top:6px" onclick="closeModal()">סגירה</button>`,'✨ מה חדש')},5500)}catch(e){}}
 /* ===== ניווט ===== */
@@ -2603,10 +2603,17 @@ function remOcc(r,days){const o=[],now=Date.now();for(let i=0;i<=days;i++){const
 const osSub=()=>{try{if(NPUSH())return PUSH.id||'';return window.OneSignal?.User?.PushSubscription?.id||''}catch(e){return''}};
 async function relayCall(o){const u=RELAY();if(!u)return null;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)});const t=await r.text();try{return JSON.parse(t)}catch(e){return{raw:t}}}catch(e){try{await fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)})}catch(e2){}return null}}
 let _remSyncing=false;
+function wkOcc(){const o=[];try{
+  const fr=dateForDay(5),sat=addDays(fr,1),zf=zmanim(fr),zs=zmanim(sat);
+  if(zf.candle&&zs.out){const at=new Date(fr);at.setHours(11,30,0,0);o.push({key:'wkf'+iso(fr),at,title:'🕯️ שבת שלום! · '+parTitle(sat),body:`הדלקת נרות ${hm(zf.candle)} · צאת שבת ${hm(zs.out)} · זמני התפילות בבתי הכנסת – באפליקציה`})}
+  if(zs.out){let n=0;for(let i=1;i<=7;i++){const d=addDays(sat,i);n+=collect('events',d.getDay(),()=>true,d).length}
+    if(n)o.push({key:'wks'+iso(sat),at:addM(zs.out,45),title:'🗓️ לוח השיעורים לשבוע הקרוב',body:`${n} שיעורים ואירועים בשכונה השבוע – לחצו לצפייה ולשיתוף עם חברים 📚`})}
+}catch(e){}return o}
 async function remSync(){if(_remSyncing||!RELAY()||(!PUSH.on&&ntfOn()))return;const sub=osSub();if(!sub)return;_remSyncing=true;
   try{U.sched=U.sched||{};const want={};if(ntfOk('rem'))U.rem.forEach(r=>remOcc(r,2).forEach(o=>want[o.key]={at:o.at,title:'⏰ '+r.title,body:`בשעה ${o.tm} · עוד ${r.before} דקות`}));
     if(ntfOk('zr')&&U.zr&&zrCfg().mode!=='pop')zrOcc(2).forEach(o=>{if(o.at.getTime()>Date.now()+60000)want[o.key]={at:o.at,title:o.title,body:o.body}});
     if(ntfOk('zr')&&U.thRem!==false){const t=dateForDay(4);t.setHours(20,15,0,0);if(t.getTime()>Date.now()+6e4&&t-Date.now()<2.9*864e5)want['thw'+iso(t)]={at:t,title:'📖 תהילים מחולק – כל אחד פרק',body:'קחו פרק אחד ותשתתפו בספר תהילים שלם של הקהילה – כמה דקות, זכות גדולה 🙏'}}
+    if(ntfOk('wk'))wkOcc().forEach(o=>{if(o.at.getTime()>Date.now()+6e4&&o.at-Date.now()<2.9*864e5)want[o.key]=o});
     for(const[k,w]of Object.entries(want)){if(U.sched[k])continue;const res=await relayCall({kind:'rem',sub,at:w.at.toISOString(),title:w.title,body:w.body});U.sched[k]={id:res?.id||'',at:w.at.getTime()}}
     for(const[k,v]of Object.entries(U.sched)){if(v.at<Date.now()-36e5){delete U.sched[k];continue}if(!want[k]&&v.at>Date.now()){if(v.id)await relayCall({kind:'cancel',id:v.id});delete U.sched[k]}}
     saveU()}finally{_remSyncing=false}}
