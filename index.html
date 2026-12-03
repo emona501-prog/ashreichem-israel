@@ -433,6 +433,7 @@ body.dark .cmp-loc{background:var(--card)}
 .pr-wrap{width:100%;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#fff;position:relative}.pr-wrap iframe{border:0;transform-origin:top right;position:absolute;top:0;right:0;background:#fff}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.att-b{display:flex;gap:10px;align-items:center;background:#fff4f2;border:2px solid #dc2626;border-radius:16px;padding:10px 12px;margin:4px 0 12px;box-shadow:0 4px 14px rgba(220,38,38,.15);animation:attP 2.2s ease-in-out 2}.att-b img{width:54px;height:54px;border-radius:50%;flex:none;background:#fff;object-fit:cover}.att-b b{color:#b91c1c;font-size:1.1rem}.att-t{color:#3b0d0d;line-height:1.45;font-size:.98rem}body.dark .att-b{background:#3a1414}body.dark .att-t{color:#fde2e2}@keyframes attP{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -718,6 +719,23 @@ function onceAdd(sid){if(!canEdit(sid))return;const s=shul(sid),O=window._on||(w
   ${reg.length?`<label class="f">לבטל באותו יום את התפילה הקבועה?</label><div class="muted" style="font-size:.85rem">מה שמסומן לא יוצג באותו יום בלבד (בשבוע הבא הכול חוזר כרגיל)</div>${reg.map(p=>`<label class="sw"><span>${esc(p.t)} · ${esc(dispTm(p))}</span><input type="checkbox" class="onH" value="${p.id}" ${O.hide.includes(p.id)?'checked':''}></label>`).join('')}`:''}
   <button class="btn" style="width:100%;min-height:52px;margin-top:12px;font-size:1.1rem" onclick="onceSave('${sid}')">⚡ פרסום עכשיו</button>
   ${onceUp(s).length?`<h4 style="margin:14px 0 4px">תפילות מזדמנות שפורסמו</h4>${onceUp(s).map(o=>`<div class="row"><div class="time">${esc(o.tm)}</div><div class="main"><b>${esc(o.t)}</b><span class="muted">${onceDayLbl(o.date)}${o.n?' · '+esc(o.n):''}</span></div><button class="btn red sm" onclick="onceDel('${sid}','${o.id}')">🗑️</button></div>`).join('')}`:''}`,'⚡ תפילה מזדמנת')}
+function onceFri(sid){const f=chanFri(),d=new Date();d.setHours(12,0,0,0);const x=f?f.x:addDays(d,(5-d.getDay()+7)%7);window._on={t:'מנחה',ot:'',di:iso(x),tm:'',n:f?'מנחה מוקדמת – ערב שבת חנוכה':'',hide:null};onceAdd(sid)}
+/* ===== ⚠️ "שימו לב" – הודעה קבועה לציבור בראש המסך, המנהל מפעיל ומכבה ===== */
+function attOn(){const a=S.settings.att;return a&&a.on&&(a.t||'').trim()&&(!a.end||Date.now()<a.end)?a:null}
+function attBanner(){const a=attOn();if(!a)return'';return `<div class="att-b" role="alert"><img src="${IC.ravFace}" alt=""><div><b>שימו לב!</b><div class="att-t">${fmtTxt(a.t)}</div></div></div>`}
+function attEndOpts(){const d=new Date(),e=h=>{const x=new Date(d);x.setHours(h,0,0,0);return x},sat=new Date(d);sat.setDate(d.getDate()+((6-d.getDay()+7)%7));sat.setHours(21,0,0,0);
+  return [['0','בלי תאריך – עד שאכבה'],[String(+e(23)+59*6e4),'עד סוף היום'],[String(+addDays(e(23),1)+59*6e4),'עד סוף מחר'],[String(+sat),'עד מוצאי שבת']]}
+function attAdminCard(){const a=S.settings.att||{},on=!!attOn(),ex='תפילת *מנחה בערב שבת חנוכה מוקדמת* ברוב בתי הכנסת.\nבדקו באפליקציה את השעה בבית הכנסת הקרוב לביתכם.';
+  return `<div class="card" style="border:2px solid ${on?'#dc2626':'#e5e7eb'}"><h3>⚠️ "שימו לב" – הודעה בראש המסך לכולם</h3>
+  <div class="muted">הודעה שעומדת קבוע בראש מסך הבית לכל המשתמשים, כל עוד היא פעילה. מחליפים את הנוסח מתי שצריך.</div>
+  ${fmtBar('attT')}<textarea class="inp" id="attT" style="min-height:90px;margin-top:6px" placeholder="${esc(ex.replace(/\*/g,''))}">${esc(a.t||'')}</textarea>
+  <button class="btn ghost sm" style="margin-top:6px" onclick="$('#attT').value=attEx()">🕎 נוסח לערב שבת חנוכה</button>
+  <label class="f">עד מתי להציג?</label><select class="inp" id="attE">${attEndOpts().map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+  <div class="btns" style="margin-top:10px"><button class="btn" style="flex:2;background:#dc2626" onclick="attSet(1)">${on?'🔄 עדכון ההודעה':'⚠️ הפעלה לכולם'}</button>${on?`<button class="btn ghost" style="flex:1" onclick="attSet(0)">⏹️ כיבוי</button>`:''}</div>
+  ${on?`<div class="muted" style="margin-top:8px">✅ פעילה עכשיו${a.end?' · עד '+new Date(a.end).toLocaleString('he-IL',{weekday:'long',hour:'2-digit',minute:'2-digit'}):''}</div>`:''}</div>`}
+function attEx(){return 'תפילת *מנחה בערב שבת חנוכה מוקדמת* ברוב בתי הכנסת.\nבדקו באפליקציה את השעה בבית הכנסת הקרוב לביתכם.'}
+async function attSet(v){if(!needCloud())return;if(v){const t=($('#attT')||{}).value?.trim();if(!t)return toast('כתבו מה להציג');S.settings.att={on:true,t,end:+($('#attE')||{}).value||0,at:Date.now()}}else S.settings.att={...(S.settings.att||{}),on:false};
+  await saveConfig();toast(v?'⚠️ ההודעה מוצגת עכשיו לכל המשתמשים':'ההודעה כובתה');render()}
 function onceKeep(){const O=window._on;if(!O)return;const g=id=>($('#'+id)||{}).value;if(g('onOt')!==undefined)O.ot=g('onOt');if(g('onTm')!==undefined)O.tm=g('onTm');if(g('onN')!==undefined)O.n=g('onN');if(document.querySelector('.onH'))O.hide=[...document.querySelectorAll('.onH:checked')].map(x=>x.value)}
 async function onceSave(sid){onceKeep();const O=window._on,s=shul(sid);if(!needCloud()||!canEdit(sid))return;
   const t=O.t==='אחר'?(O.ot||'').trim():O.t;if(!t)return toast('כתבו איזו תפילה');if(!/^\d{1,2}:\d{2}$/.test(O.tm||''))return toast('בחרו שעה');
@@ -900,7 +918,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v163';
+const APP_V='ashreichem-v164';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1199,7 +1217,7 @@ function home(){
   const nm1=nextOf('שחרית'),nm2=nextOf('מנחה'),nm3=nextOf('ערבית');
   const todayEv=collect('events',d).filter(e=>toMin(e.tm)>=nm).length;
   return `
-  <h2>${greet()} 👋</h2>
+  ${attBanner()}<h2>${greet()} 👋</h2>
   ${topNav()}
   ${ntfBar()}
   ${admHome()}
@@ -1835,7 +1853,7 @@ function gmCheck(){const m=gmUnread();if(!m)return;setTimeout(()=>{if(!$('#modal
 function gmShow(id,preview){const m=preview?{id:'_p',t:preview,dt:Date.now(),aud:window._gmA}:GM.find(x=>x.id===id);if(!m)return;const all=m.aud==='all';
   modal(`<div class="gb-wrap"><div class="gb-bubble"><div class="gb-txt">${fmtTxt(m.t)}</div></div><img class="gb-rav" src="${IC.rav}" alt=""></div>
   <div class="gb-shul">📣 הודעה מהנהלת "אשריכם ישראל" · ${new Date(m.dt).toLocaleDateString('he-IL')}</div>
-  <div class="btns" style="margin-top:6px">${preview!==undefined?`<button class="btn" style="flex:2;min-height:48px" onclick="gmCompose()">↩️ חזרה לעריכה</button>`:`${m.up&&!all&&gmSid()?`<button class="btn gold" style="flex:3;min-height:48px" onclick="gmAck('${m.id}');setTimeout(()=>editShul('${gmSid()}'),300)">✏️ לעדכון הזמנים עכשיו</button>`:''}<button class="btn" style="flex:2;min-height:48px" onclick="gmAck('${m.id}')">${all?'👍 תודה, קראתי':'✅ קראתי'}</button><button class="btn ghost" style="flex:1" onclick="closeModal()">אחר כך</button>`}</div>`,all?'📣 הודעה לכל המשתמשים':'📣 הודעה לגבאי')}
+  <div class="btns" style="margin-top:6px">${preview!==undefined?`<button class="btn" style="flex:2;min-height:48px" onclick="gmCompose()">↩️ חזרה לעריכה</button>`:`${m.up&&!all&&gmSid()?(m.up===2?`<button class="btn gold" style="flex:3;min-height:48px" onclick="gmAck('${m.id}');setTimeout(()=>onceFri('${gmSid()}'),300)">⚡ לעדכון מנחה של יום שישי</button>`:`<button class="btn gold" style="flex:3;min-height:48px" onclick="gmAck('${m.id}');setTimeout(()=>editShul('${gmSid()}'),300)">✏️ לעדכון הזמנים עכשיו</button>`):''}<button class="btn" style="flex:2;min-height:48px" onclick="gmAck('${m.id}')">${all?'👍 תודה, קראתי':'✅ קראתי'}</button><button class="btn ghost" style="flex:1" onclick="closeModal()">אחר כך</button>`}</div>`,all?'📣 הודעה לכל המשתמשים':'📣 הודעה לגבאי')}
 function gmSid(){const R=REAL_ROLE||ROLE;return R&&R.type==='gabbai'&&R.sid?R.sid:''}
 async function gmAck(id){const R=REAL_ROLE||ROLE;U.gmRead=U.gmRead||{};U.gmRead[id]=Date.now();saveU();closeModal();toast('תודה! 🙏');
   const m=GM.find(x=>x.id===id);if(m&&m.aud==='all'&&!isMe())C.F.setDoc(dref('stats','gmall'),{[id]:C.F.increment(1)},{merge:true}).catch(()=>{});
@@ -1844,10 +1862,15 @@ async function gmAck(id){const R=REAL_ROLE||ROLE;U.gmRead=U.gmRead||{};U.gmRead[
 /* ===== 📋 הודעות מוכנות לגבאים – בוחרים תבנית ושולחים בלחיצה ===== */
 function chanFri(){const d=new Date();d.setHours(12,0,0,0);for(let i=0;i<7;i++){const x=addDays(d,i);if(x.getDay()===5&&[x,addDays(x,1)].some(y=>holidaysOn(y).some(t=>/חנוכה/.test(t))))return {i,x}}return null}
 function gmTpls(){const f=chanFri(),w=f?(f.i===0?'היום':f.i===1?'מחר':'ביום שישי הקרוב'):'ביום שישי הקרוב',T=[];
-  T.push({k:'chan',n:'🕎 מנחה מוקדמת – ערב שבת חנוכה',up:1,t:`גבאים יקרים 🕎
+  T.push({k:'chan',n:'🕎 מנחה מוקדמת – ערב שבת חנוכה',up:2,t:`גבאים יקרים 🕎
 ${w} *ערב שבת חנוכה*, ובהרבה בתי כנסת מקדימים את מנחה.
 
-*נא לעדכן עוד היום את שעת המנחה* (וגם קבלת שבת, אם משתנה) – שהמתפללים לא יפספסו 🙏
+*נא לעדכן עוד היום את שעת המנחה של יום שישי* – שהמתפללים לא יגיעו בשעה הרגילה 🙏
+
+*איך מעדכנים? חצי דקה:*
+⚡ לוחצים על *"תפילה מזדמנת"* במסך הבית
+← בוחרים *מנחה* ← בוחרים *יום שישי* ← כותבים את השעה ← *פרסום עכשיו*
+המנחה הקבועה של אותו יום מוסתרת לבד, ובשבוע הבא הכול חוזר כרגיל.
 
 חנוכה שמח! ✨`});
   T.push({k:'clk',n:'🕰️ מעבר שעון – עדכון זמנים',up:1,t:`גבאים יקרים 🕰️
@@ -1863,7 +1886,7 @@ ${w} *ערב שבת חנוכה*, ובהרבה בתי כנסת מקדימים א�
 
 נשמח שתעברו רגע על הזמנים ו*תוודאו שהכול מעודכן* – תפילות, שיעורים ופעילויות.`});
   return T}
-function gmUseTpl(k){const T=gmTpls().find(x=>x.k===k);if(!T)return;window._gmT=T.t;window._gmA='gab';window._gmUp=T.up?1:0;gmCompose()}
+function gmUseTpl(k){const T=gmTpls().find(x=>x.k===k);if(!T)return;window._gmT=T.t;window._gmA='gab';window._gmUp=T.up||0;gmCompose()}
 function gmChanBtn(){const f=chanFri();if(!f||f.i>2)return'';return `<button class="btn gold" style="width:100%;margin-top:8px;min-height:50px" onclick="gmUseTpl('chan')">🕎 תזכורת לגבאים: מנחה מוקדמת בערב שבת חנוכה</button>`}
 function gmCompose(){const t=window._gmT||'',A=window._gmA||'gab';
   const TP=gmTpls();
@@ -1871,11 +1894,11 @@ function gmCompose(){const t=window._gmT||'',A=window._gmA||'gab';
   <div class="gm-aud">${[['gab','🕍 לגבאים בלבד ('+gabShuls().length+')'],['all','👥 לכל המשתמשים']].map(([k,l])=>`<button class="${A===k?'on':''}" onclick="window._gmT=$('#gmT').value;window._gmA='${k}';gmCompose()">${l}</button>`).join('')}</div>
   <div class="muted">${A==='all'?'ההודעה תקפוץ פעם אחת לכל מי שנכנס לאפליקציה – תושבים וגבאים – בבועה של הדמות. תראו כמה לחצו "קראתי".':'ההודעה תקפוץ לכל גבאי שנכנס לאפליקציה, בבועה של הדמות. הגבאי לוחץ "✅ קראתי" – ואתם רואים מי קרא ומי עוד לא.'}</div>
   ${fmtBar('gmT')}<textarea class="inp" id="gmT" style="min-height:150px;margin-top:6px" placeholder="למשל: גבאים יקרים, השבוע נכנס שעון חורף – נא לעדכן את זמני המנחה והערבית 🙏" oninput="window._gmT=this.value">${esc(t)}</textarea>
-  ${A==='gab'?`<label class="sw" style="border:0"><span>✏️ להוסיף לגבאי כפתור "לעדכון הזמנים עכשיו"</span><input type="checkbox" ${window._gmUp?'checked':''} onchange="window._gmUp=this.checked?1:0"></label>`:''}
+  ${A==='gab'?`<label class="sw" style="border:0"><span>✏️ להוסיף לגבאי כפתור "לעדכון הזמנים עכשיו"</span><input type="checkbox" ${window._gmUp?'checked':''} onchange="window._gmUp=this.checked?(window._gmUp||1):0"></label>`:''}
   <div class="btns" style="margin-top:10px"><button class="btn ghost" onclick="window._gmT=$('#gmT').value;gmShow(0,window._gmT||'(ההודעה ריקה)')">👀 איך זה ייראה</button><button class="btn" style="flex:2" onclick="gmSend()">${A==='all'?'📣 שליחה לכל המשתמשים':'📣 שליחה לכל הגבאים ('+gabShuls().length+')'}</button></div>`,'📣 הודעה דרך הדמות')}
 async function gmSend(){const t=($('#gmT')||{}).value?.trim();if(!t)return toast('כתבו הודעה');if(!needCloud())return;
   const aud=window._gmA==='all'?'all':'gab';if(aud==='all'&&!confirm('לשלוח את ההודעה לכל משתמשי האפליקציה?'))return;
-  const up=aud==='gab'&&window._gmUp?1:0;
+  const up=aud==='gab'&&window._gmUp?(+window._gmUp||1):0;
   try{const r=await C.F.addDoc(col('gabmsg'),{t,dt:Date.now(),live:true,aud,up});window._gmT='';window._gmA='gab';window._gmUp=0;closeModal();toast(aud==='all'?'📣 נשלח! ההודעה תקפוץ לכל המשתמשים':'📣 נשלח! ההודעה תקפוץ לכל גבאי');
     if(aud==='gab')try{relayCall({kind:'gm',id:r.id})}catch(e){}
     if(aud==='gab'){const L=gwList(Date.now());if(L.length)setTimeout(()=>modal(`<div style="text-align:center"><div style="font-size:2.4rem">✅</div><b>ההודעה נשלחה – היא תקפוץ לכל גבאי באפליקציה</b>
@@ -3558,7 +3581,7 @@ function admin(){
   return `<h2>🛡️ לוח ניהול</h2>
   <div class="card" style="background:#e5f4ec"><b>📱 הטלפון הזה מוכר כטלפון המנהל</b><div class="muted">נשארים מחוברים תמיד – גם אחרי סגירת האפליקציה. מכאן עורכים כל בית כנסת (✏️ בדף שלו), מוסיפים בתי כנסת חדשים ומאשרים בקשות – בלי קודי גבאים ובלי להקליד סיסמה.</div></div>
   <div class="card"><h3 class="rf-h"><img class="rav-face" src="${IC.ravFace}" alt="">הודעה שבועית לגבאים</h3><div class="muted">פעם בשבוע קופצת לכל גבאי דמות עם הודעה: פרטים חסרים, תזכורת לשבת, עידוד וטיפים.</div><button class="btn sec" style="margin-top:8px" onclick="gabTip(1)">👀 תצוגה מקדימה</button></div>
-  ${gmAdminCard()}
+  ${attAdminCard()}${gmAdminCard()}
   ${PRO_ON?proAdminCard():''}
   ${hlCard()}
   ${codesCard()}
@@ -3760,7 +3783,7 @@ function loadPhotos(sid){
   if(!C.ok||C.unsub['ph_'+sid])return;const F=C.F;
   C.unsub['ph_'+sid]=F.onSnapshot(F.query(col('photos'),F.where('sid','==',sid)),q=>{const s=shul(sid);if(!s)return;const ds=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.dt-b.dt);s.photos=ds.map(d=>d.img);s.photoIds=ds.map(d=>d.id);save();if(TAB==='shul'&&ST.id===sid)softRender()});
 }
-function saveConfig(){if(!needCloud())return Promise.resolve();return C.F.setDoc(dref('config','main'),strip({settings:{appName:S.settings.appName,adminPhone:S.settings.adminPhone||'',tickerSpeed:S.settings.tickerSpeed||30,relay:S.settings.relay||'',proLive:!!S.settings.proLive,shulAuto:!!S.settings.shulAuto,adPrices:S.settings.adPrices||null},neighborhoods:S.neighborhoods,hillulot:S.hillulot}),{merge:true}).catch(cerr)}
+function saveConfig(){if(!needCloud())return Promise.resolve();return C.F.setDoc(dref('config','main'),strip({settings:{appName:S.settings.appName,adminPhone:S.settings.adminPhone||'',tickerSpeed:S.settings.tickerSpeed||30,relay:S.settings.relay||'',proLive:!!S.settings.proLive,shulAuto:!!S.settings.shulAuto,adPrices:S.settings.adPrices||null,att:S.settings.att||null},neighborhoods:S.neighborhoods,hillulot:S.hillulot}),{merge:true}).catch(cerr)}
 function shulDoc(s){const o=strip(s);delete o.photos;delete o.photoIds;delete o.code;delete o.id;Object.keys(o).forEach(k=>{if(k[0]==='_')delete o[k]});return o}
 
 /* ----- כניסה ----- */
