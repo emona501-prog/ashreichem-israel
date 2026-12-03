@@ -461,6 +461,7 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
 .chan-lnk button{border:0;background:none;color:#e2cd8f;font:inherit;text-decoration:underline;padding:4px}
 
 .kun-hero{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 30% 40%,#2a1d06,#0b0a10 80%);color:#f6dc97;border-radius:18px;padding:10px 14px;margin-bottom:10px}.kun-hero .chan-m{--w:84px;flex:none}.kun-hero .muted{color:#e9d49a}.kun{font-family:'Frank Ruhl Libre',serif}.kun-t{text-align:center;color:#8a6a10;font-size:1.35rem}.kun-p{font-size:1.22rem;line-height:1.9;margin:0 0 10px}.kun-ins{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.92rem;background:var(--gold-soft);border-radius:10px;padding:6px 10px;margin:8px 0}.kun-h{text-align:center;color:var(--pri);margin:14px 0 6px}.kun-fold{border:1px solid #e0c675;border-radius:12px;margin:8px 0;padding:0 12px;background:var(--card)}.kun-fold summary{font-weight:800;font-size:1.15rem;padding:10px 0;cursor:pointer;color:#8a6a10}.kun-fold[open] summary{border-bottom:1px solid #e0c675;margin-bottom:8px}.kun-fold p{font-size:1.18rem;line-height:1.9}.fold-sub{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.lu-sel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:.92rem;opacity:.95}.lu-sel select{font:inherit;font-weight:700;border-radius:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:inherit}.lu-sel option{color:#111}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -717,7 +718,7 @@ function parseRel(t){const m=/^@(\w+)([+-])(\d+)$/.exec(t||'');return m?{b:m[1],
 function minTxt(n){return({45:'שלושת רבעי שעה',60:'שעה',75:'שעה ורבע',90:'שעה וחצי',120:'שעתיים',150:'שעתיים וחצי',180:'שלוש שעות',210:'שלוש שעות וחצי',240:'ארבע שעות'})[n]||n+' דק׳'}
 function relLabel(t,d){const r=parseRel(t);if(!r)return'';const B=r.b==='tzeit'&&(d==='sat'||d==='mz')?'צאת השבת':RELB[r.b]||r.b;if(!r.n)return r.b==='set'?'בשקיעה':B;return minTxt(r.n)+(r.s==='-'?' לפני ':' אחרי ')+B}
 const _zc={};
-function zAt(dt){const k=iso(dt);return _zc[k]||(_zc[k]=zmanim(dt,DEF_LOC))}
+function zAt(dt){const k=iso(dt);return _zc[k]||(_zc[k]=zmanim(dt,DEF_LOC,1))}
 function resolveTm(t,dt,cm){
   if(!isRel(t))return t||'';const r=parseRel(t);if(!r)return'';
   const z=zAt(dt||new Date());const base=r.b==='candle'?z['candle'+(cm===40||cm===20?cm:CMIN())]:z[r.b];if(!base)return'';
@@ -982,7 +983,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v176';
+const APP_V='ashreichem-v177';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1714,6 +1715,7 @@ function more(){
   ${it(ic('shab2','md'),'שבת וחגים',"go('shabbat')",'פרשת השבוע · כניסה ויציאה · תפילות השבת · חגים')}
   ${it('📚','הלימוד היומי',"go('limud')",'דף יומי · משנה יומית · רמב״ם · נ״ך · חפץ חיים ועוד')}
   ${it('☀️','זמני היום',"go('zmanim')",'הנץ, סוף זמן ק״ש, שקיעה ועוד')}
+  ${it('📅','לוח הזמנים שלי',"luachPick()",'שקיעה וצאת הכוכבים לפי: '+luachName())}
   ${it(ic('mic','md'),'שאלה בקול',"askVoice()",'"מתי מנחה?" · "מתי נכנסת שבת?" – והאפליקציה עונה')}
   ${it(ic('mny','md'),'מארגנים מניין',"go('mny')",'מניין ספונטני – פותחים קריאה ומצטרפים')}
   ${it(ic('tehillim','md'),'תהילים מחולק',"go('th2')",'כל אחד פרק – ביחד מסיימים ספר')}
@@ -2340,7 +2342,7 @@ const CMIN=()=>U&&U.cmin===40?40:20;
 const CB=z=>z&&z.candle40?hm(z.candle40)+' / '+hm(z.candle20):'';const CBL='לנוהגים 40 / 20 דק׳ לפני השקיעה';
 function cminChips(){return `<div class="chips cmin" style="margin-top:8px"><span class="muted" style="align-self:center">הדלקת נרות:</span><button class="chip ${CMIN()===20?'on':''}" onclick="setCmin(20)">20 דק׳ לפני השקיעה</button><button class="chip ${CMIN()===40?'on':''}" onclick="setCmin(40)">40 דק׳ לפני השקיעה</button></div>`}
 function setCmin(m){U.cmin=m;saveU();const y=window.scrollY;render();window.scrollTo(0,y);toast('🕯️ הדלקת נרות: '+m+' דקות לפני השקיעה');try{remSync()}catch(e){}}
-function zmanim(dt,loc){
+function zmanim(dt,loc,fix){
   const{lat,lng}=loc||LOC();const z={};
   z.rise=sunT(dt,lat,lng,90.833,1);z.set=sunT(dt,lat,lng,90.833,0);
   /* שקיעה לפי גובה המקום – לחישוב הדלקת נרות כמו בלוחות (ירושלים ~800 מ׳: 16:41 ולא 16:37 בפרשת ויצא) */
@@ -2354,8 +2356,18 @@ function zmanim(dt,loc){
   const g=(z.set-z.rise)/12/6e4,m=(z.tzMga-z.alot)/12/6e4;
   Object.assign(z,{shmaM:addM(z.alot,3*m),shmaG:addM(z.rise,3*g),tfM:addM(z.alot,4*m),tfG:addM(z.rise,4*g),chatzot:addM(z.rise,6*g),
     mg:addM(z.rise,6.5*g),mk:addM(z.rise,9.5*g),plag:addM(z.rise,10.75*g),rt:addM(z.set,72),candle:addM(z.setE||z.set,-CMIN()),candle20:addM(z.setE||z.set,-20),candle40:addM(z.setE||z.set,-40),shaa:g});
+  /* לוח לפי בחירת המשתמש (בהגדרות): שקיעה וצאת הכוכבים. זמנים של בתי כנסת (fix) תמיד לפי הלוח הקבוע, כדי שיהיו זהים לכולם */
+  const LU=!fix&&U&&U.luach;
+  if(LU==='ohc'){const st=sunT(dt,lat,lng,91.7,0);if(st){z.tzeitW=new Date(Math.round((+st+13.5*g*1000)/6e4)*6e4);z.out=sunT(dt,lat,lng,97.8,0)}z.set=z.setE||z.set}
+  else if(LU==='ysh'){z.tzeitW=sunT(dt,lat,lng,95.55,0);z.set=z.setE||z.set}
+  if(LU)z.tzeit=(dt.getDay()===6||holidaysOn(dt).some(t=>/^(ראש השנה|יום הכיפורים|סוכות|שמיני עצרת|פסח|שביעי של פסח|שבועות)/.test(t)))?z.out:z.tzeitW;
   return z;
 }
+const LUACH=[['','לוח האפליקציה'],['ohc','לוח אור החיים'],['ysh','לוח אתר ישיבה']];
+function luachName(){return (LUACH.find(x=>x[0]===(U.luach||''))||LUACH[0])[1]}
+function luachChips(){return `<label class="lu-sel">📅 שקיעה וצאת הכוכבים לפי: <select onchange="setLuach(this.value)" aria-label="לוח זמנים">${LUACH.map(([v,l])=>`<option value="${v}" ${(U.luach||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>`}
+function luachPick(){modal(`<div class="muted" style="margin-bottom:8px">לפי איזה לוח להציג לך את השקיעה וצאת הכוכבים? (זמני התפילות בבתי הכנסת לא משתנים)</div>${LUACH.map(([v,l])=>`<button class="btn ${(U.luach||'')===v?'':'sec'}" style="width:100%;margin-bottom:8px" onclick="closeModal();setLuach('${v}')">${(U.luach||'')===v?'✓ ':''}${l}</button>`).join('')}`,'📅 לוח הזמנים שלי')}
+function setLuach(v){U.luach=v;saveU();const y=window.scrollY;render();window.scrollTo(0,y);toast('📅 הזמנים מוצגים לפי '+luachName());try{remSync()}catch(e){}}
 function zmanimV(){
   const dt=ST.zd?fromIso(ST.zd):new Date();dt.setHours(12,0,0,0);const z=zmanim(dt);const w=dt.getDay();
   const nowD=new Date();const isToday=iso(dt)===iso(nowD);
@@ -2376,7 +2388,7 @@ function zmanimV(){
       <button class="zm-nav" aria-label="יום הבא" onclick="${stepBtn(1)}">‹</button></div>
     ${hol.length||hil.length?`<div class="zm-tags">${hol.map(x=>`<span>✡️ ${esc(x)}</span>`).join('')}${hil.map(x=>`<span>🕯️ ${esc(x.name)}</span>`).join('')}</div>`:''}
     ${next?`<div class="zm-next"><span>הזמן הבא</span><b>${next[0]}</b><span class="zm-nt">${hm(next[1])}</span><span class="badge soon">${diffTxt(Math.round((next[1]-nowD)/6e4))}</span></div>`:''}
-    <div class="zm-loc">📍 ${esc(LOC().name)} · <button class="zm-lnk" onclick="getLoc()">עדכון למיקום שלי</button>${U.loc?` · <button class="zm-lnk" onclick="U.loc=null;saveU();render()">ירושלים</button>`:''}${ST.zd?` · <button class="zm-lnk" onclick="ST.zd='';render()">חזרה להיום</button>`:''}</div>
+    ${luachChips()}<div class="zm-loc">📍 ${esc(LOC().name)} · <button class="zm-lnk" onclick="getLoc()">עדכון למיקום שלי</button>${U.loc?` · <button class="zm-lnk" onclick="U.loc=null;saveU();render()">ירושלים</button>`:''}${ST.zd?` · <button class="zm-lnk" onclick="ST.zd='';render()">חזרה להיום</button>`:''}</div>
   </div>
   <button class="btn" style="width:100%;margin:12px 0;min-height:52px;font-size:1.05rem" onclick="zmShareMenu('${iso(dt)}')">${ic('share','bi')}שיתוף מעוצב – זמנים, שבת, חגים ועומר</button>
   <button class="btn sec" style="width:100%;margin:-4px 0 12px" onclick="printCenter('zmw')">${ic('printer','bi')}הדפסת זמנים – יום, שבוע, שבת וחודש</button>
@@ -2483,7 +2495,7 @@ function shabbatV(){
     <div class="zm-h2">${hebDate(sat)} · ${gStr(sat)}</div></div><button class="zm-nav" aria-label="שבת הבאה" onclick="${step(7)}">‹</button></div>
     ${nm.length?`<div class="zm-tags">${nm.map(x=>`<span>✨ ${esc(x)}</span>`).join('')}</div>`:''}
     ${cd?`<div class="sb-cd">${cd}</div>`:''}
-    <div class="sb-tiles">${tile('candle','הדלקת נרות',hm(zf.candle40),'לנוהגים 40 דק׳ · לנוהגים 20 דק׳: '+hm(zf.candle20))}${tile('sunset','שקיעה ביום שישי',hm(zf.set),'')}${tile('havdala','צאת השבת',hm(zs.tzeit),'')}${tile('stars','רבנו תם',hm(zs.rt),'')}</div>${cminChips()}
+    <div class="sb-tiles">${tile('candle','הדלקת נרות',hm(zf.candle40),'לנוהגים 40 דק׳ · לנוהגים 20 דק׳: '+hm(zf.candle20))}${tile('sunset','שקיעה ביום שישי',hm(zf.set),'')}${tile('havdala','צאת השבת',hm(zs.tzeit),'')}${tile('stars','רבנו תם',hm(zs.rt),'')}</div>${cminChips()}${luachChips()}
     <div class="zm-loc">📍 ${esc(LOC().name)}${ST.sat?` · <button class="zm-lnk" onclick="ST.sat='';render()">חזרה לשבת הקרובה</button>`:''}</div>
   </div>
   <button class="shb chg" style="background:linear-gradient(135deg,#1f5a3d,#3d8a5c)" onclick="bulletin('${iso(sat)}')"><div class="shb-ic">${ic('alon')}</div><div class="shb-x"><b>🗞️ עלון מידע לשבת</b><span>בוחרים מה להכניס – תפילות, שיעורים, ילדים, בתי כנסת – ומשתפים או מדפיסים ‹</span></div></button>
