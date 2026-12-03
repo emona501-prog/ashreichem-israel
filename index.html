@@ -462,6 +462,7 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
 
 .kun-hero{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 30% 40%,#2a1d06,#0b0a10 80%);color:#f6dc97;border-radius:18px;padding:10px 14px;margin-bottom:10px}.kun-hero .chan-m{--w:84px;flex:none}.kun-hero .muted{color:#e9d49a}.kun{font-family:'Frank Ruhl Libre',serif}.kun-t{text-align:center;color:#8a6a10;font-size:1.35rem}.kun-p{font-size:1.22rem;line-height:1.9;margin:0 0 10px}.kun-ins{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.92rem;background:var(--gold-soft);border-radius:10px;padding:6px 10px;margin:8px 0}.kun-h{text-align:center;color:var(--pri);margin:14px 0 6px}.kun-fold{border:1px solid #e0c675;border-radius:12px;margin:8px 0;padding:0 12px;background:var(--card)}.kun-fold summary{font-weight:800;font-size:1.15rem;padding:10px 0;cursor:pointer;color:#8a6a10}.kun-fold[open] summary{border-bottom:1px solid #e0c675;margin-bottom:8px}.kun-fold p{font-size:1.18rem;line-height:1.9}.fold-sub{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.85rem;margin-bottom:6px}
 .lu-sel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:.92rem;opacity:.95}.lu-sel select{font:inherit;font-weight:700;border-radius:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:inherit}.lu-sel option{color:#111}
+#btBar{position:fixed;left:0;right:0;z-index:29;height:34px;background:linear-gradient(90deg,#1f3a5c,#24456b);color:#fff;overflow:hidden;display:flex;align-items:center;font-weight:700;font-size:.92rem;box-shadow:0 -2px 8px rgba(0,0,0,.15)}#btBar .bt-run{display:inline-block;white-space:nowrap;padding-inline-start:100%;animation:run linear infinite}#btBar .bt-it{padding:0 10px;cursor:pointer}#btBar .bt-it b{color:#f3c74f}#btBar .bt-sep{color:#f3c74f;opacity:.7}#btBar .bt-x{position:absolute;left:0;top:0;bottom:0;z-index:2;background:#1f3a5c;color:#cfd8e3;border:0;width:30px;font-size:.8rem}body.has-bt main{padding-bottom:50px}body.has-bt #ytFab{bottom:134px}body.has-bt #chanFab{bottom:calc(204px + env(safe-area-inset-bottom))}body.nomotion #btBar .bt-run{animation:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -760,6 +761,47 @@ function kunV(){if(!KUN){fetch('chanuka.json').then(r=>r.json()).then(d=>{KUN=d;
   <div class="chips">${KUN.map((x,i)=>`<button class="chip ${i===t?'on':''}" onclick="ST.k=${i};render();scrollTo(0,0)">${esc(x.t.replace(/[֑-ׇ]/g,'').replace('לשמונת ימי חנוכה','לכל נר').replace(' לימי חנוכה',''))}</button>`).join('')}</div>
   <div class="card kun"><h2 class="kun-t">${esc(c.t)}</h2>${c.i.map(it=>it.b.map(blk).join('')).join('')}</div>
   ${t<KUN.length-1?`<button class="btn sec" style="width:100%" onclick="ST.k=${t+1};render();scrollTo(0,0)">הבא: ${esc(KUN[t+1].t)} ‹</button>`:''}`}
+/* ===== 📢 פס מודעות תחתון – משתמשים שולחים מודעה קצרה, המנהל מאשר, רצה בתחתית המסך. בינתיים בחינם – סופרים חשיפות ===== */
+const btDay=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+const btEnd=a=>+a.end||((+a.okAt||+a.at||0)+(+a.dur||1)*864e5);
+function btLive(){return (S.bt||[]).filter(a=>a.st==='ok'&&Date.now()<btEnd(a)).sort((a,b)=>(+a.okAt||0)-(+b.okAt||0))}
+/* חשיפה = מכשיר אחד שראה את המודעה ביום מסוים (נספר פעם אחת ביום לכל מכשיר). לחיצה = כל לחיצה */
+function btCount(id,k){if(!id||!C.ok||isMe())return;const d=btDay();if(k==='v'){U.btSeen=U.btSeen||{};if(U.btSeen[id]===d)return;U.btSeen[id]=d;saveU()}
+  C.F.setDoc(dref('stats','bt'),{[id]:{[k]:C.F.increment(1),[k+d]:C.F.increment(1)}},{merge:true}).catch(()=>{});
+  if(S.stats){S.stats.bt=S.stats.bt||{};const o=S.stats.bt[id]=S.stats.bt[id]||{};o[k]=(o[k]||0)+1;o[k+d]=(o[k+d]||0)+1}}
+function btTick(){try{const L=btLive(),hid=U.btHide===btDay();let b=document.getElementById('btBar');
+  if(!L.length||hid||TVSID){b&&b.remove();document.body.classList.remove('has-bt');return}
+  if(!b){b=document.createElement('div');b.id='btBar';document.body.appendChild(b)}
+  const nav=document.querySelector('.nav');b.style.bottom=(nav?nav.offsetHeight:0)+'px';document.body.classList.add('has-bt');
+  const key=L.map(a=>a.id+(a.title||'')).join('|');if(b.dataset.k!==key){b.dataset.k=key;
+    const it=L.map(a=>`<span class="bt-it" onclick="btOpen('${a.id}')"><b>📢</b> ${esc(a.title)}${a.phone?' · ☎ '+esc(a.phone):''}</span>`).join('<span class="bt-sep">✦</span>');
+    b.innerHTML=`<button class="bt-x" aria-label="הסתרה להיום" onclick="event.stopPropagation();U.btHide=btDay();saveU();btTick()">✕</button><div class="bt-run" style="animation-duration:${Math.max(14,L.reduce((n,a)=>n+(a.title||'').length,0)*.28)}s">${it}<span class="bt-sep">✦</span><span class="bt-it" onclick="btNew()">➕ מפרסמים כאן – בחינם</span></div>`}
+  L.forEach(a=>btCount(a.id,'v'))}catch(e){}}
+function btOpen(id){const a=(S.bt||[]).find(x=>x.id===id);if(!a)return;btCount(id,'c');
+  modal(`<div style="font-size:1.15rem;line-height:1.6;margin-bottom:12px">${esc(a.title)}</div>${a.phone?`<div class="btns"><a class="btn" href="tel:${esc(a.phone.replace(/[^\d+]/g,''))}" onclick="btCount('${a.id}','c')">📞 ${esc(a.phone)}</a><a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/${waNum(a.phone)}" onclick="btCount('${a.id}','c')">💬 וואטסאפ</a></div>`:''}
+  <button class="btn ghost sm" style="width:100%;margin-top:12px" onclick="closeModal();btNew()">➕ גם אני רוצה לפרסם כאן</button>`,'📢 מודעה')}
+function btNew(){const adm=ROLE&&ROLE.type==='admin';
+  modal(`<div class="muted" style="margin-bottom:8px">מודעה קצרה שרצה בפס התחתון בכל המסכים של האפליקציה. <b>כרגע בחינם!</b> המודעה עולה אחרי אישור המערכת.</div>
+  <label class="f">נוסח המודעה (עד 90 תווים)</label><input class="inp" id="btT" maxlength="90" placeholder="למשל: שיעורי עזר במתמטיקה – מורה מנוסה, ארנונה">
+  <label class="f">טלפון ליצירת קשר (לא חובה)</label><input class="inp" id="btP" inputmode="tel" maxlength="15" placeholder="05X-XXXXXXX">
+  <label class="f">כמה ימים?</label><select class="inp" id="btD"><option value="1">יום אחד</option><option value="2">יומיים</option><option value="3">3 ימים</option></select>
+  ${adm?'':termsBox('btTerms')}
+  <button class="btn" style="width:100%;margin-top:12px;min-height:50px" onclick="btSend()">📤 ${adm?'פרסום עכשיו':'שליחה לאישור'}</button>`,'📢 פרסום בפס התחתון')}
+async function btSend(){const t=($('#btT')||{}).value?.trim(),ph=($('#btP')||{}).value?.trim()||'',dur=+($('#btD')||{}).value||1,adm=ROLE&&ROLE.type==='admin';
+  if(!t||t.length<4)return toast('כתבו את נוסח המודעה');if(ph&&telBad(ph))return toast('מספר הטלפון נראה שגוי');if(!adm&&!termsChk('btTerms'))return;if(!needCloud())return;
+  const now=Date.now(),o={kind:'bt',title:t.slice(0,90),phone:ph,dur,st:adm?'ok':'pend',uid:myUid(),at:now};if(adm){o.okAt=now;o.end=now+dur*864e5}
+  try{await C.F.addDoc(col('ads'),o)}catch(e){return cerr(e)}closeModal();
+  if(adm){toast('📢 המודעה רצה בפס התחתון');return}toast('✔️ נשלח! המודעה תעלה אחרי אישור');try{relayAdmin('req','📢 בקשה לפס המודעות התחתון',t)}catch(e){}}
+async function btOk(id){const now=Date.now(),a=(S.btP||[]).find(x=>x.id===id)||{};try{await C.F.updateDoc(dref('ads',id),{st:'ok',okAt:now,end:now+(+a.dur||1)*864e5});S.btP=(S.btP||[]).filter(x=>x.id!==id);toast('✅ אושר – רץ בפס התחתון');render()}catch(e){cerr(e)}}
+async function btDel(id){if(!confirm('למחוק את המודעה מהפס?'))return;try{await C.F.deleteDoc(dref('ads',id));S.bt=(S.bt||[]).filter(x=>x.id!==id);S.btP=(S.btP||[]).filter(x=>x.id!==id);render();btTick()}catch(e){cerr(e)}}
+function btAdminCard(){const P=S.btP||[],L=btLive(),st=(S.stats&&S.stats.bt)||{},d=btDay();
+  const row=(a,pend)=>{const o=st[a.id]||{};return `<div class="row"><div class="main"><b>${esc(a.title)}</b><span class="muted">${a.phone?'☎ '+esc(a.phone)+' · ':''}${+a.dur||1} ימים${pend?'':' · עד '+new Date(btEnd(a)).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span>${pend?'':`<span style="display:block;font-size:.85rem">👁️ היום: <b>${o['v'+d]||0}</b> · סה״כ: <b>${o.v||0}</b> מכשירים · 👆 לחיצות: <b>${o.c||0}</b></span>`}</div>${pend?`<button class="btn sm" onclick="btOk('${a.id}')">✅</button>`:''}<button class="btn red sm" onclick="btDel('${a.id}')">🗑️</button></div>`};
+  const tot=Object.values(st).reduce((n,o)=>n+(+o['v'+d]||0),0);
+  return `<div class="card"><h3>📢 פס המודעות התחתון <span class="muted" style="font-size:.85rem">(בחינם – בודקים חשיפות)</span></h3>
+  <div class="muted">👁️ חשיפות היום בכל המודעות: <b>${tot}</b> (מכשיר אחד = חשיפה אחת ביום לכל מודעה)${S.stats?'':' · <button class="lnk" onclick="loadStats&&loadStats()">טעינת נתונים</button>'}</div>
+  ${P.length?`<h4 style="margin:10px 0 4px">⏳ ממתינות לאישור (${P.length})</h4>${P.map(a=>row(a,1)).join('')}`:''}
+  <h4 style="margin:10px 0 4px">▶️ רצות עכשיו (${L.length})</h4>${L.map(a=>row(a,0)).join('')||'<div class="muted">אין כרגע</div>'}
+  <button class="btn sec sm" style="width:100%;margin-top:8px" onclick="btNew()">➕ מודעה חדשה לפס</button></div>`}
 /* ===== 🕎 חנוכיה דולקת בימי החנוכה (כמו בברסלב PRO) – אחרי זמן ההדלקה חצי שעה גדולה על המסך, ואחר כך אייקון קטן דולק בפינה ===== */
 const CH_X=[0.9163,0.8127,0.71,0.6116,0.3901,0.2898,0.1858,0.0833],CH_ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
 function chanN(off){const d=addDays(new Date(),off);d.setHours(12,0,0,0);const m=holidaysOn(addDays(d,1)).map(t=>t.match(/חנוכה – נר (.+)/)).find(Boolean);return m?hebNumVal(m[1]):0}
@@ -983,7 +1025,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v177';
+const APP_V='ashreichem-v178';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -3735,7 +3777,7 @@ function admin(){
   return `<h2>🛡️ לוח ניהול</h2>
   <div class="card" style="background:#e5f4ec"><b>📱 הטלפון הזה מוכר כטלפון המנהל</b><div class="muted">נשארים מחוברים תמיד – גם אחרי סגירת האפליקציה. מכאן עורכים כל בית כנסת (✏️ בדף שלו), מוסיפים בתי כנסת חדשים ומאשרים בקשות – בלי קודי גבאים ובלי להקליד סיסמה.</div></div>
   <div class="card"><h3 class="rf-h"><img class="rav-face" src="${IC.ravFace}" alt="">הודעה שבועית לגבאים</h3><div class="muted">פעם בשבוע קופצת לכל גבאי דמות עם הודעה: פרטים חסרים, תזכורת לשבת, עידוד וטיפים.</div><button class="btn sec" style="margin-top:8px" onclick="gabTip(1)">👀 תצוגה מקדימה</button></div>
-  ${ngCard()}${attAdminCard()}${gmAdminCard()}
+  ${ngCard()}${attAdminCard()}${btAdminCard()}${gmAdminCard()}
   ${PRO_ON?proAdminCard():''}
   ${hlCard()}
   ${codesCard()}
@@ -3895,7 +3937,7 @@ function listenPublic(){
     ALLSH=q.docs.map(d=>{const v=d.data();v.id=d.id;v.photos=(old[d.id]&&old[d.id].photos)||[];v.photoIds=(old[d.id]&&old[d.id].photoIds)||[];return v});shFilter();S.cloud=1;save();softRender()});
   C.unsub.tick=F.onSnapshot(F.query(col('ticker'),F.orderBy('dt','desc'),F.limit(30)),q=>{if(q.empty&&!S.cloud)return;S.ticker=q.docs.map(d=>({...d.data(),id:d.id}));save();softRender()});
   C.unsub.pins=F.onSnapshot(col('pins'),q=>{if(q.empty&&!S.cloud)return;S.pins=q.docs.map(d=>({...d.data(),id:d.id}));save();softRender()});
-  C.unsub.ads=F.onSnapshot(F.query(col('ads'),F.where('st','==','ok')),q=>{if(q.empty&&!S.cloud)return;const pend=S.ads.filter(a=>a.st!=='ok'&&ROLE&&ROLE.type==='admin');const all=q.docs.map(d=>({...d.data(),id:d.id}));S.gmach=all.filter(a=>a.kind==='gmach');S.ads=all.filter(a=>a.kind!=='gmach').concat(pend);save();softRender()});
+  C.unsub.ads=F.onSnapshot(F.query(col('ads'),F.where('st','==','ok')),q=>{if(q.empty&&!S.cloud)return;const pend=S.ads.filter(a=>a.st!=='ok'&&ROLE&&ROLE.type==='admin');const all=q.docs.map(d=>({...d.data(),id:d.id}));S.gmach=all.filter(a=>a.kind==='gmach');S.bt=all.filter(a=>a.kind==='bt');S.ads=all.filter(a=>a.kind!=='gmach'&&a.kind!=='bt').concat(pend);save();softRender();btTick()});
   C.unsub.th2=F.onSnapshot(col('th2'),q=>{if(q.empty&&!S.cloud)return;S.th2=S.th2||{books:[],total:0};S.th2.books=q.docs.map(d=>({...d.data(),id:d.id}));save();softRender()});
   C.unsub.mny=F.onSnapshot(F.query(col('minyanim'),F.where('at','>=',Date.now()-3*36e5)),q=>{S.mny=q.docs.map(d=>({...d.data(),id:d.id}));save();softRender();setTimeout(()=>{try{mnyPop()}catch(e){}},300)},e=>console.warn(e));
   C.unsub.th2t=F.onSnapshot(dref('pub','th2'),d=>{if(!d.exists())return;S.th2=S.th2||{books:[],total:0};S.th2.total=d.data().total||0;save();softRender()});
@@ -3904,10 +3946,10 @@ function ensureNh(){if(ROLE?.type!=='admin'||!S.cloud)return;setTimeout(ensureNo
   // בתי כנסת שנוספו עם שכונה שגויה (מזרח תלפיות = ארמון הנציב)
   Object.entries(NH_FIX).forEach(([id,nh])=>{const x=shul(id);if(x&&x.nh!==nh&&!x._nhfix){x._nhfix=1;C.F.updateDoc(dref('shuls',id),{nh}).catch(()=>{})}})}
 const NH_FIX={chibatyer:'ארמון הנציב',mishkanreuven:'ארמון הנציב',israelhatzair:'ארמון הנציב'};
-function listenAdmin(){setTimeout(ensureNh,2500);listenReqs();if(C.unsub.adsAll)return;const F=C.F;C.unsub.adsAll=F.onSnapshot(F.query(col('ads'),F.where('st','==','pend')),q=>{const all=q.docs.map(d=>({...d.data(),id:d.id}));S.gmachP=all.filter(a=>a.kind==='gmach');S.ads=S.ads.filter(a=>a.st==='ok').concat(all.filter(a=>a.kind!=='gmach'));softRender()},e=>{})}
+function listenAdmin(){setTimeout(ensureNh,2500);listenReqs();if(C.unsub.adsAll)return;const F=C.F;C.unsub.adsAll=F.onSnapshot(F.query(col('ads'),F.where('st','==','pend')),q=>{const all=q.docs.map(d=>({...d.data(),id:d.id}));S.gmachP=all.filter(a=>a.kind==='gmach');S.btP=all.filter(a=>a.kind==='bt');S.ads=S.ads.filter(a=>a.st==='ok').concat(all.filter(a=>a.kind!=='gmach'&&a.kind!=='bt'));softRender()},e=>{})}
 function stopAdmin(){if(C.unsub.reqs){C.unsub.reqs();delete C.unsub.reqs}S.reqs=[];if(C.unsub.adsAll){C.unsub.adsAll();delete C.unsub.adsAll}C.secrets={};S.ads=S.ads.filter(a=>a.st==='ok')}
 async function loadSecrets(){try{const d=await C.F.getDoc(dref('secrets','gabbaim'));C.secrets=d.exists()?d.data():{};softRender()}catch(e){}}
-async function loadStats(){try{const F=C.F;const[v,w,ad]=await Promise.all([F.getDoc(dref('stats','visits')),F.getDoc(dref('stats','views')),F.getDoc(dref('stats','ads')).catch(()=>null)]);const a=v.exists()?v.data():{};S.stats={visits:a.total||0,users:a.users||0,days:a.days||{},dau:a.dau||{},nu:a.nu||{},inst:a.inst||0,views:w.exists()?w.data():{},ads:ad&&ad.exists()?ad.data():{},at:Date.now()};softRender()}catch(e){}}
+async function loadStats(){try{const F=C.F;const[v,w,ad,bt]=await Promise.all([F.getDoc(dref('stats','visits')),F.getDoc(dref('stats','views')),F.getDoc(dref('stats','ads')).catch(()=>null),F.getDoc(dref('stats','bt')).catch(()=>null)]);const a=v.exists()?v.data():{};S.stats={visits:a.total||0,users:a.users||0,days:a.days||{},dau:a.dau||{},nu:a.nu||{},inst:a.inst||0,views:w.exists()?w.data():{},ads:ad&&ad.exists()?ad.data():{},bt:bt&&bt.exists()?bt.data():{},at:Date.now()};softRender()}catch(e){}}
 let _counted=false;
 const NOCNT='ash_nocount',noCount=()=>{try{const v=localStorage.getItem(NOCNT);return v===null?isAdev():v==='1'}catch(e){return false}};
 function setNoCount(on){try{localStorage.setItem(NOCNT,on?'1':'0')}catch(e){}toast(on?'✔️ הכניסות מהמכשיר הזה לא ייספרו':'הכניסות מהמכשיר הזה ייספרו שוב');render()}
