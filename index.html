@@ -434,6 +434,32 @@ body.dark .cmp-loc{background:var(--card)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 20px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .att-b{display:flex;gap:10px;align-items:center;background:#fff4f2;border:2px solid #dc2626;border-radius:16px;padding:10px 12px;margin:4px 0 12px;box-shadow:0 4px 14px rgba(220,38,38,.15);animation:attP 2.2s ease-in-out 2}.att-b img{width:54px;height:54px;border-radius:50%;flex:none;background:#fff;object-fit:cover}.att-b b{color:#b91c1c;font-size:1.1rem}.att-t{color:#3b0d0d;line-height:1.45;font-size:.98rem}body.dark .att-b{background:#3a1414}body.dark .att-t{color:#fde2e2}@keyframes attP{50%{box-shadow:0 0 0 6px rgba(220,38,38,.25)}}
+#chanFab{position:fixed;left:11px;bottom:calc(166px + env(safe-area-inset-bottom));z-index:79;width:58px;height:58px;border-radius:50%;border:1.5px solid #c9a24a;padding:0;background:radial-gradient(circle at 50% 35%,#2a1d06,#05060c 75%);overflow:hidden;box-shadow:0 0 14px 2px rgba(255,180,60,.55),0 4px 10px rgba(0,0,0,.35);animation:chanGlow 2.6s ease-in-out infinite;cursor:pointer}
+#chanFab .chan-m{--w:50px;margin:3px auto 0}
+body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
+@keyframes chanGlow{0%,100%{box-shadow:0 0 12px 1px rgba(255,180,60,.45),0 4px 10px rgba(0,0,0,.35)}50%{box-shadow:0 0 20px 5px rgba(255,190,70,.75),0 4px 10px rgba(0,0,0,.35)}}
+.chan-m{position:relative;width:var(--w);height:var(--w);--u:calc(var(--w) / 100)}
+.chan-m img{display:block;width:100%;height:100%;mix-blend-mode:screen;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.chan-f{position:absolute;width:calc(var(--u) * 4.6);height:calc(var(--u) * 10.5);margin-left:calc(var(--u) * -2.3);transform:translateY(-100%);transform-origin:50% 100%;border-radius:50% 50% 50% 50% / 68% 68% 32% 32%;background:radial-gradient(ellipse at 50% 78%,#fff 0,#fff3b8 22%,#ffc93d 48%,#ff8a1e 72%,rgba(255,90,0,0) 100%);box-shadow:0 0 calc(var(--u) * 5) calc(var(--u) * 1.6) rgba(255,170,50,.6),0 0 calc(var(--u) * 14) calc(var(--u) * 5) rgba(255,140,30,.22);animation:chanFl 1.3s ease-in-out infinite alternate;pointer-events:none}
+.chan-f.sh{width:calc(var(--u) * 5);height:calc(var(--u) * 11.5);margin-left:calc(var(--u) * -2.5);animation-duration:1.55s}
+@keyframes chanFl{0%{transform:translateY(-100%) scale(1,1) rotate(-2deg)}30%{transform:translateY(-100%) scale(.93,1.08) rotate(2deg)}55%{transform:translateY(-100%) scale(1.05,.94) rotate(-1deg)}80%{transform:translateY(-100%) scale(.96,1.05) rotate(3deg)}100%{transform:translateY(-100%) scale(1.02,.98) rotate(-2deg)}}
+#chanOv{position:fixed;inset:0;z-index:9998;background:#0a0806;overflow:hidden;animation:chanIn .5s ease;--sh:max(100vh,179.2vw);--sw:calc(var(--sh) * .5582)}
+@keyframes chanIn{from{opacity:0}to{opacity:1}}
+.chan-scene{position:absolute;left:50%;top:50%;width:var(--sw);height:var(--sh);transform:translate(-50%,-50%);background:#0a0806 url(chan_win.webp) center/100% 100% no-repeat}
+.chan-scene .chan-m{--w:calc(var(--sw) * .74);position:absolute;left:50%;margin-left:calc(var(--w) / -2);top:calc(var(--sh) * .746 - var(--w) * .862)}
+.chan-m.al img{mix-blend-mode:normal}
+.chan-wall{position:absolute;left:0;right:0;top:20%;height:62%;background:radial-gradient(ellipse 58% 46% at 50% 42%,rgba(255,170,60,.34),rgba(255,150,40,.12) 55%,rgba(255,140,30,0) 100%);mix-blend-mode:screen;animation:chanWall 2.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes chanWall{from{opacity:.75}to{opacity:1}}
+.chan-shd{position:absolute;left:50%;top:calc(var(--sh) * .746);width:calc(var(--sw) * .3);height:calc(var(--sw) * .05);transform:translate(-50%,-55%);background:radial-gradient(ellipse at center,rgba(8,5,2,.85),rgba(8,5,2,0) 70%);pointer-events:none}
+.chan-top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 26px) 14px 60px;text-align:center;background:linear-gradient(rgba(6,4,2,.82),rgba(6,4,2,.5) 60%,rgba(6,4,2,0))}
+.chan-bot{position:absolute;left:0;right:0;bottom:0;padding:70px 14px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;background:linear-gradient(rgba(6,4,2,0),rgba(6,4,2,.62) 45%,rgba(6,4,2,.9))}
+.chan-ttl{font-family:'Frank Ruhl Libre',serif;font-size:32px;font-weight:700;color:#f6dc97;text-shadow:0 0 18px rgba(255,190,70,.6),0 2px 6px #000;line-height:1.2;text-align:center}
+.chan-sub{color:#ecd596;font:15px 'Assistant',sans-serif;margin-top:2px;text-shadow:0 1px 4px #000}
+.chan-b1{border:0;border-radius:999px;padding:12px 22px;font:700 16px 'Assistant',sans-serif;background:linear-gradient(#f0d58c,#c9a24a);color:#231a05;box-shadow:0 3px 0 #8a6a1f,0 6px 16px rgba(0,0,0,.5)}
+.chan-b2{margin-top:10px;border:1px solid rgba(243,215,142,.6);border-radius:999px;padding:8px 26px;font:600 14px 'Assistant',sans-serif;background:rgba(10,8,4,.55);color:#f7ecd0}
+.chan-lnk{margin-top:10px;color:#cdb87c;font:13px 'Assistant',sans-serif;text-shadow:0 1px 3px #000}
+.chan-lnk button{border:0;background:none;color:#e2cd8f;font:inherit;text-decoration:underline;padding:4px}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -720,6 +746,31 @@ function onceAdd(sid){if(!canEdit(sid))return;const s=shul(sid),O=window._on||(w
   <button class="btn" style="width:100%;min-height:52px;margin-top:12px;font-size:1.1rem" onclick="onceSave('${sid}')">⚡ פרסום עכשיו</button>
   ${onceUp(s).length?`<h4 style="margin:14px 0 4px">תפילות מזדמנות שפורסמו</h4>${onceUp(s).map(o=>`<div class="row"><div class="time">${esc(o.tm)}</div><div class="main"><b>${esc(o.t)}</b><span class="muted">${onceDayLbl(o.date)}${o.n?' · '+esc(o.n):''}</span></div><button class="btn red sm" onclick="onceDel('${sid}','${o.id}')">🗑️</button></div>`).join('')}`:''}`,'⚡ תפילה מזדמנת')}
 function onceFri(sid){const f=chanFri(),d=new Date();d.setHours(12,0,0,0);const x=f?f.x:addDays(d,(5-d.getDay()+7)%7);window._on={t:'מנחה',ot:'',di:iso(x),tm:'',n:f?'מנחה מוקדמת – ערב שבת חנוכה':'',hide:null};onceAdd(sid)}
+/* ===== 🕎 חנוכיה דולקת בימי החנוכה (כמו בברסלב PRO) – אחרי זמן ההדלקה חצי שעה גדולה על המסך, ואחר כך אייקון קטן דולק בפינה ===== */
+const CH_X=[0.9163,0.8127,0.71,0.6116,0.3901,0.2898,0.1858,0.0833],CH_ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
+function chanN(off){const d=addDays(new Date(),off);d.setHours(12,0,0,0);const m=holidaysOn(addDays(d,1)).map(t=>t.match(/חנוכה – נר (.+)/)).find(Boolean);return m?hebNumVal(m[1]):0}
+function chanLt(off){try{const d=addDays(new Date(),off);d.setHours(12,0,0,0);const z=zmanim(d),w=d.getDay(),t=w===5?addM(z.candle,-20):w===6?z.out:z.set;return t?t.getTime():NaN}catch(e){return NaN}}
+function chanNow(){if(window.__chanFake)return window.__chanFake;try{const now=Date.now(),a=chanN(0);if(a){const L=chanLt(0);if(!isNaN(L)&&now>=L)return{n:a,big:now<L+18e5}}
+  const b=chanN(-1);if(!b)return null;if(!a){const z=zmanim((()=>{const d=new Date();d.setHours(12,0,0,0);return d})());if(z.tzeitW&&now>z.tzeitW.getTime())return null}return{n:b,big:false}}catch(e){return null}}
+function chanHtml(n,A){let f='<i class="chan-f sh" style="left:50.06%;top:6.2%"></i>';for(let k=0;k<n;k++)f+='<i class="chan-f" style="left:'+(100*CH_X[k]).toFixed(2)+'%;top:11.6%;animation-delay:-'+((k*.37)%1.3).toFixed(2)+'s"></i>';
+  return '<div class="chan-m'+(A?' al':'')+'"><img src="'+(A?'chanukia_a.webp':'chanukia.webp')+'" alt="חנוכיה" draggable="false">'+f+'</div>'}
+const chanKey=()=>new Date().toDateString();
+function chanClose(){const o=document.getElementById('chanOv');o&&o.remove()}
+function chanOpen(c0){c0=c0||chanNow();if(!c0)return;chanClose();const o=document.createElement('div');o.id='chanOv';
+  const lt=chanLt(0),w=new Date().getDay();
+  o.innerHTML='<div class="chan-scene"><i class="chan-wall"></i><i class="chan-shd"></i>'+chanHtml(c0.n,1)+'</div><div class="chan-top"><div class="chan-ttl">נֵר '+CH_ORD[c0.n]+' שֶׁל חֲנֻכָּה</div><div class="chan-sub">'+(c0.big?'זמן הדלקת נר חנוכה':'חנוכה שמח!')+'</div></div>'
+   +'<div class="chan-bot">'+(chanN(0)&&!isNaN(lt)?'<div class="chan-sub" style="margin-bottom:10px;font-size:16px">🕯️ הלילה '+(chanN(0)===1?'נר ראשון':chanN(0)+' נרות')+' · '+(w===5?'לפני הדלקת נרות שבת':w===6?'במוצאי שבת':'משעה '+hm(new Date(lt)))+'</div>':'')
+   +'<button type="button" class="chan-b1" id="chanGo">⏰ תזכורת להדלקה בכל ערב</button><button type="button" class="chan-b2" id="chanX">סגירה</button><div class="chan-lnk"><button type="button" id="chanHideD">הסתר להיום</button> · <button type="button" id="chanOff">אל תציג בחנוכה</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector('#chanX').onclick=chanClose;o.querySelector('#chanGo').onclick=()=>{chanClose();go('zrem')};
+  o.querySelector('#chanHideD').onclick=()=>{U.chanHide=chanKey();saveU();chanClose();chanTick();toast('🕎 החנוכיה הוסתרה להיום')};
+  o.querySelector('#chanOff').onclick=()=>{U.chanOff=new Date().getFullYear();saveU();chanClose();chanTick();toast('החנוכיה לא תוצג עד חנוכה הבא')}}
+function chanTick(){try{let b=document.getElementById('chanFab');const c=U.chanOff!==new Date().getFullYear()&&U.chanHide!==chanKey()&&!TVSID?chanNow():null;
+  if(!c){b&&b.remove();return}
+  if(!b){b=document.createElement('button');b.id='chanFab';b.type='button';b.setAttribute('aria-label','חנוכיה');b.onclick=()=>chanOpen();document.body.appendChild(b)}
+  if(b.dataset.n!==String(c.n)){b.dataset.n=String(c.n);b.innerHTML=chanHtml(c.n)}
+  const k=chanKey()+':'+c.n;if(c.big&&U.chanBig!==k&&!document.getElementById('chanOv')&&!document.querySelector('.modal-bg')){U.chanBig=k;saveU();chanOpen(c)}}catch(e){}}
+setTimeout(chanTick,3000);setInterval(chanTick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chanTick,800)});
 /* ===== ⚠️ "שימו לב" – הודעה קבועה לציבור בראש המסך, המנהל מפעיל ומכבה ===== */
 function attOn(){const a=S.settings.att;return a&&a.on&&(a.t||'').trim()&&(!a.end||Date.now()<a.end)?a:null}
 function attBanner(){const a=attOn();if(!a)return'';return `<div class="att-b" role="alert"><img src="${IC.ravFace}" alt=""><div><b>שימו לב!</b><div class="att-t">${fmtTxt(a.t)}</div></div></div>`}
@@ -918,7 +969,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v172';
+const APP_V='ashreichem-v173';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
