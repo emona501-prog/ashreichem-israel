@@ -11,7 +11,7 @@ const APP_URL = 'https://emona501-prog.github.io/ashreichem-israel/';
 function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (!['inbox', 'req', 'test', 'rem', 'cancel', 'mny', 'ad', 'live', 'liveq'].includes(d.kind)) return out({ err: 'bad' });
+    if (!['inbox', 'req', 'test', 'rem', 'cancel', 'mny', 'ad', 'live', 'liveq', 'gm'].includes(d.kind)) return out({ err: 'bad' });
     const c = CacheService.getScriptCache();
 
     // ביטול תזכורת מתוזמנת
@@ -31,6 +31,9 @@ function doPost(e) {
     // דיווח חי ממניין – למי שסימן ⭐ את בית הכנסת ולא ביטל דיווחים
     if (d.kind === 'live') return out(livePush(String(d.id || ''), c));
     if (d.kind === 'liveq') return out(liveQPush(String(d.id || ''), c));
+
+    // הודעה מהמנהל לגבאים – התראה לכל מי שמחובר כגבאי. הנוסח נלקח מהמאגר
+    if (d.kind === 'gm') return out(gmPush(String(d.id || ''), c));
 
     const title = String(d.title || 'אשריכם ישראל').slice(0, 80);
     const body = String(d.body || '').slice(0, 160) || 'לחצו לצפייה';
@@ -166,3 +169,20 @@ function adPush(id, c) {
 }
 function doGet() { return out({ ok: 'הממסר פעיל' }); }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function gmPush(id, c) {
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return { err: 'id' };
+  const m = fsGet('gabmsg/' + id); if (!m || m.live === false || m.aud !== 'gab') return { err: 'nf' };
+  if (!(+m.dt > Date.now() - 10 * 6e4)) return { err: 'old' };
+  if (c.get('g' + id)) return { err: 'dup' };
+  const dn = +(c.get('gm') || 0); if (dn >= 5) return { err: 'limit' };
+  c.put('g' + id, '1', 21600); c.put('gm', String(dn + 1), 86400);
+  const title = '📣 הודעה לגבאים מ"אשריכם ישראל"';
+  const body = String(m.t || '').replace(/[*_~=]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140) || 'לחצו לצפייה';
+  const msg = { app_id: APP_ID, headings: { en: title, he: title }, contents: { en: body, he: body }, url: APP_URL,
+    filters: [{ field: 'tag', key: 'gabbai', relation: 'exists' }], ttl: 86400 };
+  const r = UrlFetchApp.fetch('https://api.onesignal.com/notifications', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Key ' + OS_KEY }, payload: JSON.stringify(msg) });
+  const j = JSON.parse(r.getContentText() || '{}');
+  return { code: r.getResponseCode(), id: j.id || '' };
+}

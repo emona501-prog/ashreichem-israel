@@ -862,7 +862,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v161';
+const APP_V='ashreichem-v162';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1797,25 +1797,72 @@ function gmCheck(){const m=gmUnread();if(!m)return;setTimeout(()=>{if(!$('#modal
 function gmShow(id,preview){const m=preview?{id:'_p',t:preview,dt:Date.now(),aud:window._gmA}:GM.find(x=>x.id===id);if(!m)return;const all=m.aud==='all';
   modal(`<div class="gb-wrap"><div class="gb-bubble"><div class="gb-txt">${fmtTxt(m.t)}</div></div><img class="gb-rav" src="${IC.rav}" alt=""></div>
   <div class="gb-shul">📣 הודעה מהנהלת "אשריכם ישראל" · ${new Date(m.dt).toLocaleDateString('he-IL')}</div>
-  <div class="btns" style="margin-top:6px">${preview!==undefined?`<button class="btn" style="flex:2;min-height:48px" onclick="gmCompose()">↩️ חזרה לעריכה</button>`:`<button class="btn" style="flex:2;min-height:48px" onclick="gmAck('${m.id}')">${all?'👍 תודה, קראתי':'✅ קראתי'}</button><button class="btn ghost" style="flex:1" onclick="closeModal()">אחר כך</button>`}</div>`,all?'📣 הודעה לכל המשתמשים':'📣 הודעה לגבאי')}
+  <div class="btns" style="margin-top:6px">${preview!==undefined?`<button class="btn" style="flex:2;min-height:48px" onclick="gmCompose()">↩️ חזרה לעריכה</button>`:`${m.up&&!all&&gmSid()?`<button class="btn gold" style="flex:3;min-height:48px" onclick="gmAck('${m.id}');setTimeout(()=>editShul('${gmSid()}'),300)">✏️ לעדכון הזמנים עכשיו</button>`:''}<button class="btn" style="flex:2;min-height:48px" onclick="gmAck('${m.id}')">${all?'👍 תודה, קראתי':'✅ קראתי'}</button><button class="btn ghost" style="flex:1" onclick="closeModal()">אחר כך</button>`}</div>`,all?'📣 הודעה לכל המשתמשים':'📣 הודעה לגבאי')}
+function gmSid(){const R=REAL_ROLE||ROLE;return R&&R.type==='gabbai'&&R.sid?R.sid:''}
 async function gmAck(id){const R=REAL_ROLE||ROLE;U.gmRead=U.gmRead||{};U.gmRead[id]=Date.now();saveU();closeModal();toast('תודה! 🙏');
   const m=GM.find(x=>x.id===id);if(m&&m.aud==='all'&&!isMe())C.F.setDoc(dref('stats','gmall'),{[id]:C.F.increment(1)},{merge:true}).catch(()=>{});
   try{if(R&&R.sid){const s=shul(R.sid);await C.F.setDoc(dref('gabread',id+'_'+R.sid),{mid:id,sid:R.sid,name:s?s.name:'',at:Date.now()})}}catch(e){console.warn(e)}
   setTimeout(gmCheck,800)}
+/* ===== 📋 הודעות מוכנות לגבאים – בוחרים תבנית ושולחים בלחיצה ===== */
+function chanFri(){const d=new Date();d.setHours(12,0,0,0);for(let i=0;i<7;i++){const x=addDays(d,i);if(x.getDay()===5&&[x,addDays(x,1)].some(y=>holidaysOn(y).some(t=>/חנוכה/.test(t))))return {i,x}}return null}
+function gmTpls(){const f=chanFri(),w=f?(f.i===0?'היום':f.i===1?'מחר':'ביום שישי הקרוב'):'ביום שישי הקרוב',T=[];
+  T.push({k:'chan',n:'🕎 מנחה מוקדמת – ערב שבת חנוכה',up:1,t:`גבאים יקרים 🕎
+${w} *ערב שבת חנוכה*, ובהרבה בתי כנסת מקדימים את מנחה.
+
+*נא לעדכן עוד היום את שעת המנחה* (וגם קבלת שבת, אם משתנה) – שהמתפללים לא יפספסו 🙏
+
+חנוכה שמח! ✨`});
+  T.push({k:'clk',n:'🕰️ מעבר שעון – עדכון זמנים',up:1,t:`גבאים יקרים 🕰️
+השבוע עוברים *שעון*, וזמני מנחה וערבית זזים.
+
+*נא לעדכן את זמני התפילות החדשים* – שאף אחד לא יגיע מוקדם או מאוחר 🙏`});
+  T.push({k:'hol',n:'📅 לפני חג – זמנים מיוחדים',up:1,t:`גבאים יקרים 📅
+החג מתקרב, ובהרבה בתי כנסת יש *זמני תפילה מיוחדים*.
+
+*נא לעדכן את זמני ערב החג והחג* – כדי שהמתפללים ידעו מתי להגיע 🙏`});
+  T.push({k:'gen',n:'🙏 תזכורת כללית לעדכון',up:1,t:`גבאים יקרים 🙏
+תודה שאתם חלק מ"אשריכם ישראל"!
+
+נשמח שתעברו רגע על הזמנים ו*תוודאו שהכול מעודכן* – תפילות, שיעורים ופעילויות.`});
+  return T}
+function gmUseTpl(k){const T=gmTpls().find(x=>x.k===k);if(!T)return;window._gmT=T.t;window._gmA='gab';window._gmUp=T.up?1:0;gmCompose()}
+function gmChanBtn(){const f=chanFri();if(!f||f.i>2)return'';return `<button class="btn gold" style="width:100%;margin-top:8px;min-height:50px" onclick="gmUseTpl('chan')">🕎 תזכורת לגבאים: מנחה מוקדמת בערב שבת חנוכה</button>`}
 function gmCompose(){const t=window._gmT||'',A=window._gmA||'gab';
-  modal(`<div class="gm-aud">${[['gab','🕍 לגבאים בלבד ('+gabShuls().length+')'],['all','👥 לכל המשתמשים']].map(([k,l])=>`<button class="${A===k?'on':''}" onclick="window._gmT=$('#gmT').value;window._gmA='${k}';gmCompose()">${l}</button>`).join('')}</div>
+  const TP=gmTpls();
+  modal(`<details class="bul-opt" ${t?'':'open'}><summary>📋 הודעות מוכנות – בוחרים ושולחים</summary><div class="btns" style="margin-top:6px;flex-direction:column">${TP.map(x=>`<button class="btn sec sm" style="text-align:right" onclick="gmUseTpl('${x.k}')">${x.n}</button>`).join('')}</div></details>
+  <div class="gm-aud">${[['gab','🕍 לגבאים בלבד ('+gabShuls().length+')'],['all','👥 לכל המשתמשים']].map(([k,l])=>`<button class="${A===k?'on':''}" onclick="window._gmT=$('#gmT').value;window._gmA='${k}';gmCompose()">${l}</button>`).join('')}</div>
   <div class="muted">${A==='all'?'ההודעה תקפוץ פעם אחת לכל מי שנכנס לאפליקציה – תושבים וגבאים – בבועה של הדמות. תראו כמה לחצו "קראתי".':'ההודעה תקפוץ לכל גבאי שנכנס לאפליקציה, בבועה של הדמות. הגבאי לוחץ "✅ קראתי" – ואתם רואים מי קרא ומי עוד לא.'}</div>
   ${fmtBar('gmT')}<textarea class="inp" id="gmT" style="min-height:150px;margin-top:6px" placeholder="למשל: גבאים יקרים, השבוע נכנס שעון חורף – נא לעדכן את זמני המנחה והערבית 🙏" oninput="window._gmT=this.value">${esc(t)}</textarea>
+  ${A==='gab'?`<label class="sw" style="border:0"><span>✏️ להוסיף לגבאי כפתור "לעדכון הזמנים עכשיו"</span><input type="checkbox" ${window._gmUp?'checked':''} onchange="window._gmUp=this.checked?1:0"></label>`:''}
   <div class="btns" style="margin-top:10px"><button class="btn ghost" onclick="window._gmT=$('#gmT').value;gmShow(0,window._gmT||'(ההודעה ריקה)')">👀 איך זה ייראה</button><button class="btn" style="flex:2" onclick="gmSend()">${A==='all'?'📣 שליחה לכל המשתמשים':'📣 שליחה לכל הגבאים ('+gabShuls().length+')'}</button></div>`,'📣 הודעה דרך הדמות')}
 async function gmSend(){const t=($('#gmT')||{}).value?.trim();if(!t)return toast('כתבו הודעה');if(!needCloud())return;
   const aud=window._gmA==='all'?'all':'gab';if(aud==='all'&&!confirm('לשלוח את ההודעה לכל משתמשי האפליקציה?'))return;
-  try{await C.F.addDoc(col('gabmsg'),{t,dt:Date.now(),live:true,aud});window._gmT='';window._gmA='gab';closeModal();toast(aud==='all'?'📣 נשלח! ההודעה תקפוץ לכל המשתמשים':'📣 נשלח! ההודעה תקפוץ לכל גבאי')}catch(e){cerr(e)}}
+  const up=aud==='gab'&&window._gmUp?1:0;
+  try{const r=await C.F.addDoc(col('gabmsg'),{t,dt:Date.now(),live:true,aud,up});window._gmT='';window._gmA='gab';window._gmUp=0;closeModal();toast(aud==='all'?'📣 נשלח! ההודעה תקפוץ לכל המשתמשים':'📣 נשלח! ההודעה תקפוץ לכל גבאי');
+    if(aud==='gab')try{relayCall({kind:'gm',id:r.id})}catch(e){}
+    if(aud==='gab'){const L=gwList(Date.now());if(L.length)setTimeout(()=>modal(`<div style="text-align:center"><div style="font-size:2.4rem">✅</div><b>ההודעה נשלחה – היא תקפוץ לכל גבאי באפליקציה</b>
+    <div class="muted" style="margin:8px 0 12px">רוצים גם לשלוח אותה בוואטסאפ ל-<b>${L.length}</b> גבאים שעוד לא עדכנו היום? (עם קישור כניסה אישי לכל אחד)</div>
+    <button class="btn" style="width:100%;min-height:50px;background:#1fa855" onclick="gwStart('${r.id}')">📲 לשליחה בוואטסאפ (${L.length})</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeModal()">לא עכשיו</button></div>`,'📣 נשלח!'),400)}
+  }catch(e){cerr(e)}}
+/* ===== 📲 וואטסאפ לגבאים שעוד לא עדכנו – אותה הודעה + קישור כניסה אישי ===== */
+function gwList(since){const t0=new Date(since);t0.setHours(0,0,0,0);return gabShuls().filter(s=>gabPh(s)&&(s.upd||0)<+t0)}
+function gwText(s,t){const g=gabPh(s),n=(g&&g.name||'').trim().split(/\s+/)[0],l=glLink(s.id);let x=t.replace(/^גבאים יקרים/,'שלום '+(n||'לגבאי היקר')+' ('+s.name+')');
+  return x.trim()+(l?'\n\n👇 כניסה ישירה לעדכון, בלי קוד (פחות מדקה):\n'+l:'\n\n'+APP_URL)}
+function gwStart(id){const m=GM.find(x=>x.id===id),t=m?m.t:(window._gwT||'');const L=gwList(m?m.dt:Date.now());if(!L.length)return toast('כל הגבאים כבר עדכנו היום 🎉');window._gw={L:L.map(s=>s.id),i:0,t};gwDraw()}
+function gwDraw(){const q=window._gw;if(!q)return;if(q.i>=q.L.length){window._gw=null;closeModal();toast('✅ סיימתם – נשלח לכל הגבאים');return}const s=shul(q.L[q.i]),g=gabPh(s);
+  modal(`<div class="muted">${q.i+1} מתוך ${q.L.length}</div><div style="height:6px;background:#e5e7eb;border-radius:4px;margin:6px 0 10px"><div style="height:6px;border-radius:4px;background:#1fa855;width:${Math.round(q.i/q.L.length*100)}%"></div></div>
+  <div class="card" style="margin:0 0 8px"><b>${s.no?s.no+'. ':''}${esc(s.name)}</b><div class="muted">👤 ${esc(g.name||'')} ${esc(g.phone)}${s.upd?' · עדכון אחרון: '+new Date(s.upd).toLocaleDateString('he-IL'):''}</div></div>
+  <textarea class="inp" id="gwT" style="min-height:190px">${esc(gwText(s,q.t))}</textarea>
+  <div class="btns" style="margin-top:10px"><button class="btn" style="flex:2;min-height:50px;background:#1fa855" onclick="gwSend()">📲 שליחה בוואטסאפ</button><button class="btn ghost" style="flex:1" onclick="window._gw.i++;gwDraw()">⏭️ דילוג</button></div>
+  <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="window._gw=null;closeModal()">⏹️ עצירה</button>`,'📲 וואטסאפ לגבאים')}
+function gwSend(){const q=window._gw,s=shul(q.L[q.i]),g=gabPh(s),t=($('#gwT')||{}).value||gwText(s,q.t);window.open('https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent(t),'_blank');try{hlMarkSent(s.id)}catch(e){}q.i++;setTimeout(gwDraw,600)}
 async function gmStop(id){if(!confirm('להפסיק להקפיץ את ההודעה הזו לגבאים שעוד לא קראו?'))return;try{await C.F.updateDoc(dref('gabmsg',id),{live:false})}catch(e){cerr(e)}}
 function gmWho(id){const m=GM.find(x=>x.id===id);if(!m)return;if(m.aud==='all')return modal(`<div class="gm-q">${fmtTxt(m.t)}</div><div style="text-align:center;margin:14px 0"><div style="font-size:2rem;font-weight:800">${GMALL[id]||0}</div><div class="muted">משתמשים לחצו "קראתי"</div></div>${m.live!==false?`<button class="btn ghost sm" style="width:100%" onclick="gmStop('${id}')">⏹️ להפסיק להקפיץ</button>`:''}`,'👥 הודעה לכל המשתמשים');const R=GMR[id]||{};const L=gabShuls();
   const yes=L.filter(x=>R[x.id]),no=L.filter(x=>!R[x.id]);
   modal(`<div class="gm-q">${fmtTxt(m.t)}</div>
   <h4 style="margin:12px 0 4px">✅ קראו (${yes.length})</h4>${yes.map(x=>`<div class="row"><div class="main">${esc(x.name)}</div><span class="muted" style="font-size:.8rem">${new Date(R[x.id].at).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<div class="muted">עוד אף אחד</div>'}
   <h4 style="margin:12px 0 4px">⏳ עוד לא קראו (${no.length})</h4>${no.map(x=>`<div class="row"><div class="main">${esc(x.name)}</div></div>`).join('')||'<div class="muted">כולם קראו 🎉</div>'}
+  ${(()=>{const W=gwList(m.dt).length;return W?`<button class="btn" style="width:100%;margin-top:12px;background:#1fa855" onclick="gwStart('${id}')">📲 וואטסאפ ל-${W} גבאים שעוד לא עדכנו</button>`:'<div class="muted" style="margin-top:10px">✔️ כל הגבאים (עם טלפון) כבר עדכנו מאז ההודעה</div>'})()}
   ${m.live!==false?`<button class="btn ghost sm" style="width:100%;margin-top:10px" onclick="gmStop('${id}')">⏹️ להפסיק להקפיץ</button>`:''}`,'📊 מי קרא')}
 /* ===== 💡 הדמות – טיפים והמלצות למשתמשים במהלך השבוע ===== */
 function userTips(){const T=[],d=new Date(),k=iso(d),dw=d.getDay();
@@ -1860,7 +1907,7 @@ function tipPrev(i){const L=userTips(),A=[...L.ev,...L.st];if(!A.length)return;i
 function gmAdminCard(){listenGM();const n=gabShuls().length;
   return `<div class="card"><h3 class="rf-h"><img class="rav-face" src="${IC.ravFace}" alt="">הודעה דרך הדמות</h3>
   <div class="muted">כותבים הודעה – והדמות מוסרת אותה לגבאים או לכל המשתמשים, עם כפתור "קראתי".</div>
-  <div class="btns" style="margin-top:8px"><button class="btn" onclick="window._gmA='gab';gmCompose()">🕍 הודעה לגבאים</button><button class="btn" onclick="window._gmA='all';gmCompose()">👥 לכל המשתמשים</button></div>
+  <div class="btns" style="margin-top:8px"><button class="btn" onclick="window._gmA='gab';gmCompose()">🕍 הודעה לגבאים</button><button class="btn" onclick="window._gmA='all';gmCompose()">👥 לכל המשתמשים</button></div>${gmChanBtn()}<button class="btn sec sm" style="width:100%;margin-top:8px" onclick="window._gmT='';window._gmA='gab';gmCompose()">📋 הודעות מוכנות לגבאים</button>
   <div class="muted" style="margin-top:10px">💡 בנוסף, הדמות קופצת לבד למשתמשים פעם ביומיים עם טיפים (וביום של הילולה, חג או ערב שבת – עם תזכורת מתאימה).</div><div class="btns" style="margin-top:6px"><button class="btn sec sm" onclick="tipPrev(0)">👀 הצצה לטיפים של הדמות</button></div>
   ${GM.slice(0,5).map(m=>{const r=Object.keys(GMR[m.id]||{}).length;return`<div class="row" role="button" onclick="gmWho('${m.id}')"><div class="main"><div class="gm-line">${esc(fmtPlain(m.t))}</div><span class="muted" style="font-size:.78rem">${m.aud==='all'?'👥 לכל המשתמשים · ':'🕍 לגבאים · '}${new Date(m.dt).toLocaleDateString('he-IL')}${m.live===false?' · הופסק':''}</span></div><span class="badge">${m.aud==='all'?(GMALL[m.id]||0)+' קראו':r+'/'+n+' קראו'}</span></div>`}).join('')}</div>`}
 /* ===== 🔑 מצב קודי גבאים – למי אין קוד, מי קיבל ועוד לא נכנס, מי פעיל ===== */
