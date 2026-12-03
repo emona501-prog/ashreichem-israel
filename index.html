@@ -918,7 +918,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v168';
+const APP_V='ashreichem-v169';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -3438,9 +3438,14 @@ async function codeReqSend(){const sid=$('#crS').value,n=$('#crN').value.trim(),
   U.name=n;U.phone=ph;saveU();const sn=shul(sid)?.name||sid,t=`🔑 בקשת קוד גבאי\nבית הכנסת: ${sn}\nשם: ${n} (${r})\nטלפון: ${ph}`;
   try{await C.F.addDoc(col('inbox'),{uid,name:n,phone:ph,cat:'req',kind:'code',sid,text:t,dt:Date.now(),st:'open',rep:[],unA:true,unU:false});relayAdmin('inbox','🔑 בקשת קוד גבאי – '+sn,n+' · '+ph);closeModal();
     modal(`<div style="text-align:center"><div style="font-size:2.6rem">✅</div><b>הבקשה נשלחה!</b><p>המנהל יחזור אליכם בוואטסאפ עם הקוד.<br>את התשובה תראו גם כאן: <b>עוד ← 📮 תיבת הודעות</b>.</p></div>`,'נשלח')}catch(e){cerr(e)}}
-function codeSendWa(id){const m=(S.ibAll||[]).find(x=>x.id===id);if(!m)return;const sh=shul(m.sid),c=codeOf(m.sid);if(!c)return toast('לבית הכנסת הזה עוד אין קוד – צרו קוד בעריכת בית הכנסת');
-  const t=`שלום ${m.name||''} 👋\nהקוד האישי שלך ל"${sh?sh.name:''}" באפליקציה *אשריכם ישראל*:\n\n🔑 *${c}*\n\nאיך נכנסים: פותחים את האפליקציה ← לוחצים על המפתח 🔑 למעלה ← בוחרים את בית הכנסת ← כותבים את הקוד ← "כניסה".\n${APP_URL}\n\nהקוד אישי – לא להעביר הלאה 🙏`;
-  window.open('https://wa.me/'+waNum(m.phone)+'?text='+encodeURIComponent(t),'_blank')}
+function codeMsg(m,kind){const sh=shul(m.sid),c=codeOf(m.sid),l=glLink(m.sid,c),nm=(m.name||'').replace(/\s*\(.*?\)\s*/g,' ').trim();
+  if(kind==='sms')return `שלום ${nm}, הקוד שלך ל"${sh?sh.name:''}" באפליקציה אשריכם ישראל: ${c}\nכניסה ישירה בלי קוד: ${l||APP_URL}\nאו: באפליקציה לוחצים על המפתח למעלה, בוחרים את בית הכנסת וכותבים את הקוד. הקוד אישי – לא להעביר הלאה.`;
+  return `שלום ${nm} 👋\nהקוד האישי שלך ל"${sh?sh.name:''}" באפליקציה *אשריכם ישראל*:\n\n🔑 *${c}*\n\n👇 כניסה ישירה בלי להקליד קוד:\n${l||APP_URL}\n\nאו: פותחים את האפליקציה ← לוחצים על המפתח 🔑 למעלה ← בוחרים את בית הכנסת ← כותבים את הקוד ← "כניסה".\n\nהקוד אישי – לא להעביר הלאה 🙏`}
+function codeGet(id){const m=(S.ibAll||[]).find(x=>x.id===id);if(!m)return null;if(!codeOf(m.sid)){toast('לבית הכנסת הזה עוד אין קוד – צרו קוד בעריכת בית הכנסת');return null}return m}
+function telBad(p){const d=(p||'').replace(/\D/g,'').replace(/^972/,'0');return !d?'':/^0[57]\d{8}$/.test(d)||/^0[23489]\d{7}$/.test(d)?'':`⚠️ המספר ${esc(p)} נראה שגוי (${d.length} ספרות${/^05/.test(d)?' – לנייד צריך 10':''}). בדקו מול הפונה לפני שליחה.`}
+function codeSendWa(id){const m=codeGet(id);if(!m)return;window.open('https://wa.me/'+waNum(m.phone)+'?text='+encodeURIComponent(codeMsg(m)),'_blank')}
+function codeSendSms(id){const m=codeGet(id);if(!m)return;const d=(m.phone||'').replace(/[^\d+]/g,'');location.href='sms:'+d+'?body='+encodeURIComponent(codeMsg(m,'sms'))}
+async function codeSendIn(id){const m=codeGet(id);if(!m)return;const el=$('#ibr_'+id);if(!el)return;el.value=codeMsg(m).replace(/\*/g,'');await ibReply(id,'admin');toast('📨 הקוד נשלח לפונה בתוך האפליקציה')}
 /* ===== 🗺️ מפת בתי הכנסת ===== */
 function areaOf(x){return /ארמון/.test(x.nh||'')?'ארמון הנציב':/ארנונה|תלפיות/.test(x.nh||'')?'תלפיות':''}
 function walkUrl(x){const ll=shulLL(x);return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+(ll?ll[0]+','+ll[1]:encodeURIComponent([String(x.name||'').split(/ [–-] /)[0],String(x.address||'').replace(/,?\s*ירושלים.*$/,''),areaOf(x),'ירושלים'].filter(Boolean).join(', ')))}
@@ -4571,8 +4576,9 @@ function ibAdminV(){
       <div style="flex:1;min-width:0"><b>${m.unA?'🔵 ':''}${c[1]} ${c[2]}</b><div class="muted">${esc(m.name||'אנונימי')} · ${new Date(m.dt).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'})}</div>${op?'':`<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.text)}</div>`}</div>
       <span class="badge ${m.st==='done'?'soon':'gold'}">${m.st==='done'?'✅':(m.rep||[]).length?'💬 '+m.rep.length:'חדש'}</span></div>
     ${op?`${ibThread(m,'admin')}
-      ${m.kind==='code'&&m.sid?`<button class="btn" style="width:100%;margin:6px 0;background:#25d366" onclick="codeSendWa('${m.id}')">🔑 שליחת הקוד של "${esc(shul(m.sid)?.name||'')}" בוואטסאפ</button>`:''}
-      ${m.phone?`<div class="btns" style="margin:6px 0"><a class="btn sec sm" href="tel:${esc(m.phone)}">📞 ${esc(m.phone)}</a><a class="btn sec sm" style="background:#25d366;color:#fff" href="https://wa.me/${waNum(m.phone)}" target="_blank" rel="noopener">💬 וואטסאפ</a></div>`:''}
+      ${m.phone&&telBad(m.phone)?`<div style="background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:8px 10px;margin:6px 0;font-weight:700">${telBad(m.phone)}</div>`:''}
+      ${m.kind==='code'&&m.sid?`<div style="font-weight:800;margin:8px 0 4px">🔑 שליחת הקוד של "${esc(shul(m.sid)?.name||'')}":</div><div class="btns" style="flex-direction:column"><button class="btn" style="background:#25d366" onclick="codeSendWa('${m.id}')">💬 בוואטסאפ</button><button class="btn" style="background:#2563eb" onclick="codeSendSms('${m.id}')">✉️ ב-SMS (גם לטלפון כשר)</button><button class="btn sec" onclick="codeSendIn('${m.id}')">📨 בתוך האפליקציה (יראה כשייכנס)</button></div>`:''}
+      ${m.phone?`<div class="btns" style="margin:6px 0"><a class="btn sec sm" href="tel:${esc(m.phone)}">📞 ${esc(m.phone)}</a><a class="btn sec sm" style="background:#25d366;color:#fff" href="https://wa.me/${waNum(m.phone)}" target="_blank" rel="noopener">💬 וואטסאפ</a><a class="btn sec sm" href="sms:${esc((m.phone||'').replace(/[^\d+]/g,''))}">✉️ SMS</a></div>`:''}
       <textarea class="inp" id="ibr_${m.id}" placeholder="תשובה לפונה (תופיע לו באפליקציה)…" maxlength="1500" style="min-height:70px;margin-top:6px"></textarea>
       <div class="btns" style="margin-top:8px"><button class="btn sm" onclick="ibReply('${m.id}','admin')">📨 שליחת תשובה</button>
       <button class="btn sec sm" onclick="ibSt('${m.id}','${m.st==='done'?'open':'done'}')">${m.st==='done'?'↩️ פתיחה מחדש':'✅ סימון כטופל'}</button>
