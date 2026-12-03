@@ -460,6 +460,7 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
 .chan-lnk{margin-top:10px;color:#cdb87c;font:13px 'Assistant',sans-serif;text-shadow:0 1px 3px #000}
 .chan-lnk button{border:0;background:none;color:#e2cd8f;font:inherit;text-decoration:underline;padding:4px}
 
+.kun-hero{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 30% 40%,#2a1d06,#0b0a10 80%);color:#f6dc97;border-radius:18px;padding:10px 14px;margin-bottom:10px}.kun-hero .chan-m{--w:84px;flex:none}.kun-hero .muted{color:#e9d49a}.kun{font-family:'Frank Ruhl Libre',serif}.kun-t{text-align:center;color:#8a6a10;font-size:1.35rem}.kun-p{font-size:1.22rem;line-height:1.9;margin:0 0 10px}.kun-ins{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.92rem;background:var(--gold-soft);border-radius:10px;padding:6px 10px;margin:8px 0}.kun-h{text-align:center;color:var(--pri);margin:14px 0 6px}.kun-fold{border:1px solid #e0c675;border-radius:12px;margin:8px 0;padding:0 12px;background:var(--card)}.kun-fold summary{font-weight:800;font-size:1.15rem;padding:10px 0;cursor:pointer;color:#8a6a10}.kun-fold[open] summary{border-bottom:1px solid #e0c675;margin-bottom:8px}.kun-fold p{font-size:1.18rem;line-height:1.9}.fold-sub{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.85rem;margin-bottom:6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -746,6 +747,16 @@ function onceAdd(sid){if(!canEdit(sid))return;const s=shul(sid),O=window._on||(w
   <button class="btn" style="width:100%;min-height:52px;margin-top:12px;font-size:1.1rem" onclick="onceSave('${sid}')">⚡ פרסום עכשיו</button>
   ${onceUp(s).length?`<h4 style="margin:14px 0 4px">תפילות מזדמנות שפורסמו</h4>${onceUp(s).map(o=>`<div class="row"><div class="time">${esc(o.tm)}</div><div class="main"><b>${esc(o.t)}</b><span class="muted">${onceDayLbl(o.date)}${o.n?' · '+esc(o.n):''}</span></div><button class="btn red sm" onclick="onceDel('${sid}','${o.id}')">🗑️</button></div>`).join('')}`:''}`,'⚡ תפילה מזדמנת')}
 function onceFri(sid){const f=chanFri(),d=new Date();d.setHours(12,0,0,0);const x=f?f.x:addDays(d,(5-d.getDay()+7)%7);window._on={t:'מנחה',ot:'',di:iso(x),tm:'',n:f?'מנחה מוקדמת – ערב שבת חנוכה':'',hide:null};onceAdd(sid)}
+/* ===== 📖 קונטרס חנוכה – סדר ההדלקה, תפילת הבן איש חי, בקשה לכל יום, ליקוטי תפילות לכל נר ===== */
+let KUN=null;
+function kunV(){if(!KUN){fetch('chanuka.json').then(r=>r.json()).then(d=>{KUN=d;render()}).catch(()=>toast('אין חיבור – נסו שוב'));return '<div class="empty-msg">טוען…</div>'}
+  const t=+(ST.k||0),c=KUN[t]||KUN[0],n=chanN(0)||(chanNow()||{}).n||0;
+  const blk=b=>b[0]==='ins'?`<div class="kun-ins">${esc(b[1])}</div>`:b[0]==='h'?`<h3 class="kun-h">${esc(b[1])}</h3>`:b[0]==='fold'?`<details class="kun-fold"${n&&b[2]==='נֵר '+['רִאשׁוֹן','שֵׁנִי','שְׁלִישִׁי','רְבִיעִי','חֲמִישִׁי','שִׁשִּׁי','שְׁבִיעִי','שְׁמִינִי'][n-1]?' open':''}><summary>${esc(b[2]||'')}</summary>${b[1]}</details>`:`<p class="kun-p">${b[1]}</p>`;
+  if(t===3&&n)setTimeout(()=>{const D=document.querySelector('.kun-fold[open]');D&&D.scrollIntoView({block:'start',behavior:'smooth'})},400);
+  return `<div class="kun-hero">${chanHtml(Math.max(1,n),1)}<div><h2 style="margin:0;font-family:'Frank Ruhl Libre',serif">קונטרס חנוכה</h2><div class="muted">${n?'הלילה: נר '+CH_ORD[n]:'סדר ההדלקה, ברכות ותפילות'}</div></div></div>
+  <div class="chips">${KUN.map((x,i)=>`<button class="chip ${i===t?'on':''}" onclick="ST.k=${i};render();scrollTo(0,0)">${esc(x.t.replace(/[֑-ׇ]/g,'').replace('לשמונת ימי חנוכה','לכל נר').replace(' לימי חנוכה',''))}</button>`).join('')}</div>
+  <div class="card kun"><h2 class="kun-t">${esc(c.t)}</h2>${c.i.map(it=>it.b.map(blk).join('')).join('')}</div>
+  ${t<KUN.length-1?`<button class="btn sec" style="width:100%" onclick="ST.k=${t+1};render();scrollTo(0,0)">הבא: ${esc(KUN[t+1].t)} ‹</button>`:''}`}
 /* ===== 🕎 חנוכיה דולקת בימי החנוכה (כמו בברסלב PRO) – אחרי זמן ההדלקה חצי שעה גדולה על המסך, ואחר כך אייקון קטן דולק בפינה ===== */
 const CH_X=[0.9163,0.8127,0.71,0.6116,0.3901,0.2898,0.1858,0.0833],CH_ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
 function chanN(off){const d=addDays(new Date(),off);d.setHours(12,0,0,0);const m=holidaysOn(addDays(d,1)).map(t=>t.match(/חנוכה – נר (.+)/)).find(Boolean);return m?hebNumVal(m[1]):0}
@@ -760,9 +771,9 @@ function chanOpen(c0){c0=c0||chanNow();if(!c0)return;chanClose();const o=documen
   const lt=chanLt(0),w=new Date().getDay();
   o.innerHTML='<div class="chan-scene"><i class="chan-wall"></i><i class="chan-shd"></i>'+chanHtml(c0.n,1)+'</div><div class="chan-top"><div class="chan-ttl">נֵר '+CH_ORD[c0.n]+' שֶׁל חֲנֻכָּה</div><div class="chan-sub">'+(c0.big?'זמן הדלקת נר חנוכה':'חנוכה שמח!')+'</div></div>'
    +'<div class="chan-bot">'+(chanN(0)&&!isNaN(lt)?'<div class="chan-sub" style="margin-bottom:10px;font-size:16px">🕯️ הלילה '+(chanN(0)===1?'נר ראשון':chanN(0)+' נרות')+' · '+(w===5?'לפני הדלקת נרות שבת':w===6?'במוצאי שבת':'משעה '+hm(new Date(lt)))+'</div>':'')
-   +'<button type="button" class="chan-b1" id="chanGo">⏰ תזכורת להדלקה בכל ערב</button><button type="button" class="chan-b2" id="chanX">סגירה</button><div class="chan-lnk"><button type="button" id="chanHideD">הסתר להיום</button> · <button type="button" id="chanOff">אל תציג בחנוכה</button></div></div>';
+   +'<button type="button" class="chan-b1" id="chanGo">📖 סדר ההדלקה והברכות</button><button type="button" class="chan-b2" id="chanKun">קונטרס חנוכה – תפילות לכל נר</button><button type="button" class="chan-b2" id="chanRem">⏰ תזכורת להדלקה בכל ערב</button><button type="button" class="chan-b2" id="chanX">סגירה</button><div class="chan-lnk"><button type="button" id="chanHideD">הסתר להיום</button> · <button type="button" id="chanOff">אל תציג בחנוכה</button></div></div>';
   document.body.appendChild(o);
-  o.querySelector('#chanX').onclick=chanClose;o.querySelector('#chanGo').onclick=()=>{chanClose();go('zrem')};
+  o.querySelector('#chanX').onclick=chanClose;o.querySelector('#chanGo').onclick=()=>{chanClose();go('kun',{k:0})};o.querySelector('#chanKun').onclick=()=>{chanClose();go('kun',{k:3})};o.querySelector('#chanRem').onclick=()=>{chanClose();go('zrem')};
   o.querySelector('#chanHideD').onclick=()=>{U.chanHide=chanKey();saveU();chanClose();chanTick();toast('🕎 החנוכיה הוסתרה להיום')};
   o.querySelector('#chanOff').onclick=()=>{U.chanOff=new Date().getFullYear();saveU();chanClose();chanTick();toast('החנוכיה לא תוצג עד חנוכה הבא')}}
 function chanTick(){try{let b=document.getElementById('chanFab');const c=U.chanOff!==new Date().getFullYear()&&U.chanHide!==chanKey()&&!TVSID?chanNow():null;
@@ -969,7 +980,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v173';
+const APP_V='ashreichem-v174';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1048,7 +1059,7 @@ function render(){
   $('#appName').textContent=S.settings.appName;document.title=S.settings.appName;
   {const n=new Date();$('#hdate').textContent=(n.getDay()===6?'שבת קודש':'יום '+DAYNAMES[n.getDay()])+' · '+hebDate(n)+' · '+gStr(n);}
   renderTicker();renderRole();{const b=$('#backB'),v=!!(NAV.length||TAB!=='home');if(b)b.style.display=v?'':'none';document.body.classList.toggle('hasback',v)}
-  const V={reqs:reqsV,gab:gabV,inbox:ibV,mny:mnyV,tikkun:tikkunV,home,times,cal,shuls,shul:shulPage,terms:termsV,shabbat:shabbatV,now:nowV,alonim:alonimV,acts,more,hill,board,mine,admin,updates,compass,zmanim:zmanimV,thyomi,conv,th2:th2V,map:mapV,limud:limudV,codes:codesV,health:healthV,invite:evV,gmach:gcV,wsum:wsV,guide:guideV,find:findV,mikva:mikvaV,zrem:zremV,pro:()=>`<h2>⭐ גרסת פרו</h2>${proAdminCard()}`}[TAB]||home;
+  const V={kun:kunV,reqs:reqsV,gab:gabV,inbox:ibV,mny:mnyV,tikkun:tikkunV,home,times,cal,shuls,shul:shulPage,terms:termsV,shabbat:shabbatV,now:nowV,alonim:alonimV,acts,more,hill,board,mine,admin,updates,compass,zmanim:zmanimV,thyomi,conv,th2:th2V,map:mapV,limud:limudV,codes:codesV,health:healthV,invite:evV,gmach:gcV,wsum:wsV,guide:guideV,find:findV,mikva:mikvaV,zrem:zremV,pro:()=>`<h2>⭐ גרסת פרו</h2>${proAdminCard()}`}[TAB]||home;
   try{wFeed()}catch(e){}try{viewPill()}catch(e){}setTimeout(()=>{try{mnyPop()}catch(e){}},400);
   const NOTN=['home','admin','gab','inbox','reqs','codes','health','terms','pro','conv','th2','mine'];
   $('#view').innerHTML=(NOTN.includes(TAB)?'':topNav())+V()+`<footer>נבנה ע״י חי אפליקציות · <a href="https://youtube.com/@yeshurun148" target="_blank" rel="noopener">ערוץ גאולה וישועה ▶</a></footer>`;
@@ -2448,7 +2459,7 @@ function chagTopLine(){const c=chagItems(new Date(),2)[0];if(!c)return'';return 
 function shabBanner(){const sat=shabWindow(),ch=chagItems(new Date(),2);if(!sat&&!ch.length)return'';
   let h='';if(sat){const f=addDays(sat,-1),zf=zmanim(f),zs=zmanim(sat),n=new Date();const inS=n>=zf.candle&&n<zs.tzeit;const nm=shabNames(sat);
     h+=`<button class="shb" onclick="go('shabbat')"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>${inS?'שבת שלום! ':''}שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}<span>הדלקת נרות <b>${hm(zf.candle)}</b> · צאת השבת <b>${hm(zs.tzeit)}</b></span><small>${inS?diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf.candle?diffTxt(Math.round((zf.candle-n)/6e4))+' לכניסת השבת':''} · לכל זמני השבת ‹</small></div></button>`}
-  ch.forEach(c=>{h+=`<button class="shb chg" onclick="go('shabbat')"><div class="shb-ic">${ic(chagIc(c.h))}</div><div class="shb-x"><b>${esc(c.h.join(' · '))}</b><span>${iso(c.x)===iso(new Date())?'היום':'מחר'} · ${hebDate(c.x,1)}</span>${c.rows.map(r=>`<span>${esc(r[0])} <b>${esc(r[1])}</b></span>`).join('')}</div></button>`});
+  ch.forEach(c=>{const cn=/חנוכה/.test(c.h.join(' '));h+=`<button class="shb chg" onclick="go('${cn?'kun':'shabbat'}')"><div class="shb-ic">${ic(chagIc(c.h))}</div><div class="shb-x"><b>${esc(c.h.join(' · '))}</b><span>${iso(c.x)===iso(new Date())?'היום':'מחר'} · ${hebDate(c.x,1)}</span>${c.rows.map(r=>`<span>${esc(r[0])} <b>${esc(r[1])}</b></span>`).join('')}${cn?'<small>📖 לחצו לסדר ההדלקה והברכות ‹</small>':''}</div></button>`});
   return h}
 /* ===== 🕯️ מסך שבת וחגים ===== */
 function shabbatV(){
