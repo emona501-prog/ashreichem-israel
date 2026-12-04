@@ -478,6 +478,7 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
 #btBar{position:fixed;left:0;right:0;z-index:29;height:34px;background:linear-gradient(90deg,#1f3a5c,#24456b);color:#fff;overflow:hidden;display:flex;align-items:center;font-weight:700;font-size:.92rem;box-shadow:0 -2px 8px rgba(0,0,0,.15)}#btBar .bt-run{display:inline-block;white-space:nowrap;padding-inline-start:100%;animation:run linear infinite}#btBar .bt-it{padding:0 10px;cursor:pointer}#btBar .bt-it b{color:#f3c74f}#btBar .bt-pr{color:#f3c74f}#btBar .bt-sep{color:#f3c74f;opacity:.7}#btBar .bt-x{position:absolute;left:0;top:0;bottom:0;z-index:2;background:#1f3a5c;color:#cfd8e3;border:0;width:30px;font-size:.8rem}body.has-bt main{padding-bottom:50px}body.has-bt #ytFab{bottom:134px}body.has-bt #chanFab{bottom:calc(204px + env(safe-area-inset-bottom))}body.nomotion #btBar .bt-run{animation:none}
 .bt-stat{display:flex;gap:8px;margin-bottom:10px}.bt-stat div{flex:1;background:var(--gold-soft);border-radius:12px;padding:8px 4px;text-align:center}.bt-stat b{display:block;font-size:1.35rem;color:var(--pri)}.bt-stat span{font-size:.78rem;color:var(--muted)}
 .emi{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block;object-fit:contain;margin:0 .04em}.em .emi{width:1.15em;height:1.15em;vertical-align:middle}h2 .emi,h3 .emi{width:1.25em;height:1.25em}
+.shb-hf{display:block;font-size:.9rem}.sb-hf{text-align:center;margin:6px 0 2px;font-size:.98rem}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -1114,7 +1115,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v185';
+const APP_V='ashreichem-v186';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -2407,7 +2408,7 @@ function openDay(s){
   const canPin=ROLE;
   modal(`<div class="muted" style="margin-top:-6px">${gStr(x)}</div>
   ${hol.length?`<div class="card hl" style="margin-top:10px">✡️ <b>${hol.map(esc).join(' · ')}</b></div>`:''}
-  ${w===6||w===5?(()=>{const sat=w===6?x:addDays(x,1),nm=shabNames(sat),fz=zmanim(w===6?addDays(x,-1):x),sz=zmanim(sat);return `<button class="shb" style="margin-top:10px" onclick="closeModal();go('shabbat',{sat:'${iso(sat)}'})"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}<span>הדלקת נרות <b>${hm(fz.candle)}</b> · צאת השבת <b>${hm(sz.tzeit)}</b></span><small>לכל זמני השבת ‹</small></div></button>`})():''}
+  ${w===6||w===5?(()=>{const sat=w===6?x:addDays(x,1),nm=shabNames(sat),fz=zmanim(w===6?addDays(x,-1):x),sz=zmanim(sat);return `<button class="shb" style="margin-top:10px" onclick="closeModal();go('shabbat',{sat:'${iso(sat)}'})"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}${hafOf(sat)?`<span class="shb-hf">📜 הפטרה: <b>${esc(hafOf(sat))}</b></span>`:''}<span>הדלקת נרות <b>${hm(fz.candle)}</b> · צאת השבת <b>${hm(sz.tzeit)}</b></span><small>לכל זמני השבת ‹</small></div></button>`})():''}
   ${moladEvents(x).map(m=>`<div class="card" style="margin-top:8px;padding:10px 12px">${m.em} <b>${esc(m.t)}</b><div class="muted">${esc(m.s)}</div></div>`).join('')}
   ${sec('🕯️ הילולא',hil.map(h=>`<div class="row"><div class="main"><b>${esc(h.name)}</b>${h.place?`<span class="muted">${esc(h.place)}</span>`:''}</div></div>`).join(''))}
   ${sec('📌 הודעות מבתי הכנסת',pins.map(q=>`<div class="row"><div class="time">${esc(q.tm||'')}</div><div class="main"><b>${esc(q.title)}</b><span class="muted" style="white-space:pre-line">${esc(q.text||'')}${q.sid&&shul(q.sid)?'\n🕍 '+esc(shul(q.sid).name):''}</span></div>${q.sid?`<button class="btn ghost sm" onclick="closeModal();go('shul',{id:'${q.sid}'})">‹</button>`:''}${(ROLE?.type==='admin'||(q.sid&&canEdit(q.sid)))?`<button class="btn red sm" aria-label="מחיקה" onclick="delPin('${q.id}','${s}')">✕</button>`:''}</div>`).join(''))}
@@ -2564,6 +2565,36 @@ const shabTag=d=>/^(fri|sat)$/.test(d)?' · '+parTitle(nextSat(new Date())):'';
 function nextSat(dt){let x=new Date(dt||new Date());x.setHours(12,0,0,0);while(x.getDay()!==6)x=addDays(x,1);return x}
 function parashaOf(sat){const p=PD(),i=p.d[ymd(sat)];if(i!=null)return p.n[i].replace(', ','–');const h=holidaysOn(sat).filter(t=>t!=='ראש חודש');return h.length?h[0]:''}
 const parTitle=sat=>{const p=parashaOf(sat);return !p?'שבת קודש':PD().d[ymd(sat)]!=null?'פרשת '+p:p}
+/* 📜 שם ההפטרה של השבת (מנהג ארץ ישראל; כשהנוסחים שונים – גם אשכנזים) */
+const HAFP={'בראשית':['כה אמר האל','ישעיה מב'],'נח':['רני עקרה','ישעיה נד'],'לך לך':['למה תאמר יעקב','ישעיה מ'],'וירא':['ואשה אחת','מלכים ב ד'],'חיי שרה':['והמלך דוד זקן','מלכים א א'],'תולדות':['משא דבר ה׳','מלאכי א'],'ויצא':['ועמי תלואים','הושע יא','ויברח יעקב'],'וישלח':['חזון עובדיה','עובדיה א'],'וישב':['כה אמר ה׳ על שלשה','עמוס ב'],'מקץ':['ויקץ שלמה','מלכים א ג'],'ויגש':['ויהי דבר ה׳ אלי… ואתה בן אדם קח לך','יחזקאל לז'],'ויחי':['ויקרבו ימי דוד','מלכים א ב'],'שמות':['דברי ירמיהו','ירמיה א','הבאים ישרש'],'וארא':['כה אמר ה׳ בקבצי','יחזקאל כח'],'בא':['הדבר אשר דבר ה׳','ירמיה מו'],'בשלח':['ותשר דבורה','שופטים ה','ודבורה אשה נביאה'],'יתרו':['בשנת מות המלך עוזיהו','ישעיה ו'],'משפטים':['הדבר אשר היה אל ירמיהו','ירמיה לד'],'תרומה':['וה׳ נתן חכמה לשלמה','מלכים א ה'],'תצוה':['אתה בן אדם הגד','יחזקאל מג'],'כי תשא':['ויגש אליהו','מלכים א יח','ויהי ימים רבים'],'ויקהל':['וישלח המלך שלמה','מלכים א ז','ויעש חירום'],'פקודי':['ויעש חירום','מלכים א ז','ותשלם'],'ויקרא':['עם זו יצרתי','ישעיה מג'],'צו':['עולותיכם ספו','ירמיה ז'],'שמיני':['ויוסף עוד דוד','שמואל ב ו'],'תזריע':['ואיש בא מבעל שלישה','מלכים ב ד'],'מצורע':['וארבעה אנשים','מלכים ב ז'],'אחרי מות':['התשפוט','יחזקאל כב','הלא כבני כושיים'],'קדושים':['בן אדם דבר את זקני ישראל','יחזקאל כ','התשפוט'],'אמור':['והכהנים הלוים','יחזקאל מד'],'בהר':['ויאמר ירמיהו','ירמיה לב'],'בחוקותי':['ה׳ עזי ומעזי','ירמיה טז'],'במדבר':['והיה מספר בני ישראל','הושע ב'],'נשא':['ויהי איש אחד מצרעה','שופטים יג'],'בהעלותך':['רני ושמחי','זכריה ב'],'שלח':['וישלח יהושע','יהושע ב'],'קרח':['ויאמר שמואל','שמואל א יא'],'חוקת':['ויפתח הגלעדי','שופטים יא'],'בלק':['והיה שארית יעקב','מיכה ה'],'פינחס':['ויד ה׳ היתה אל אליהו','מלכים א יח'],'מטות':['דברי ירמיהו','ירמיה א'],'מסעי':['שמעו','ירמיה ב'],'דברים':['חזון ישעיהו','ישעיה א'],'ואתחנן':['נחמו נחמו עמי','ישעיה מ'],'עקב':['ותאמר ציון','ישעיה מט'],'ראה':['עניה סוערה','ישעיה נד'],'שופטים':['אנכי אנכי הוא מנחמכם','ישעיה נא'],'כי תצא':['רני עקרה','ישעיה נד'],'כי תבוא':['קומי אורי','ישעיה ס'],'כי תבא':['קומי אורי','ישעיה ס'],'נצבים':['שוש אשיש','ישעיה סא'],'וילך':['שובה ישראל','הושע יד'],'האזינו':['וידבר דוד','שמואל ב כב'],'וזאת הברכה':['ויהי אחרי מות משה','יהושע א']};
+const HAFS={chan1:['רני ושמחי','זכריה ב'],chan2:['ויעש חירום','מלכים א ז'],rch:['השמים כסאי','ישעיה סו'],mch:['מחר חודש','שמואל א כ'],shk:['ויכרות יהוידע','מלכים ב יא','בן שבע שנים'],zch:['ויאמר שמואל… פקדתי','שמואל א טו','כה אמר ה׳ צבאות פקדתי'],para:['ויהי דבר ה׳ אלי… וזרקתי','יחזקאל לו'],hch:['כה אמר ה׳ בראשון','יחזקאל מה','כל העם הארץ'],hgd:['וערבה לה׳','מלאכי ג'],shv:['שובה ישראל','הושע יד'],pur1:['דברי ירמיהו','ירמיה א'],pur2:['שמעו','ירמיה ב'],chz:['חזון ישעיהו','ישעיה א'],cmP:['היתה עלי יד ה׳','יחזקאל לז'],cmS:['והיה ביום ההוא','יחזקאל לח']};
+function hafKey(sat){
+  const H=(k)=>hebParts(addDays(sat,k)),h=H(0),isAd=x=>x.m==='Adar'||x.m==='Adar II';
+  const ah=(a,b,f)=>{for(let k=a;k<=b;k++)if(f(H(k)))return k;return -1};
+  const rcN=x=>x.d===30||(x.d===1&&x.m!=='Tishri'),rc=rcN(h),mc=h.d===29&&rcN(H(1));
+  const hol=holidaysOn(sat);
+  if(hol.some(t=>/^(ראש השנה|יום הכיפורים|סוכות|שמיני עצרת|פסח|שביעי של פסח|שבועות)/.test(t)))return null;
+  if(hol.some(t=>/^חול המועד/.test(t)))return h.m==='Nisan'?'cmP':'cmS';
+  let ck=-1;for(let k=0;k<8;k++){const x=H(-k);if(x.m==='Kislev'&&x.d===25){ck=k;break}}
+  if(ck>=0)return ck===7?'chan2':'chan1';
+  if(ah(0,6,x=>isAd(x)&&x.d===1)>=0)return'shk';
+  if(ah(1,6,x=>isAd(x)&&x.d===14)>=0)return'zch';
+  if(ah(0,6,x=>x.m==='Nisan'&&x.d===1)>=0)return'hch';
+  if(ah(7,13,x=>x.m==='Nisan'&&x.d===1)>=0)return'para';
+  const a9=ah(0,20,x=>x.m==='Av'&&x.d===9);
+  if(a9>=0&&a9<=6)return'chz';if(a9>=7&&a9<=13)return'pur2';if(a9>=14)return'pur1';
+  if((h.m==='Av'&&h.d>9)||h.m==='Elul')return'';
+  if(h.m==='Tishri'&&h.d>=3&&h.d<=9)return'shv';
+  if(ah(1,7,x=>x.m==='Nisan'&&x.d===15)>=0)return'hgd';
+  if(rc)return'rch';if(mc)return'mch';return'';
+}
+function hafOf(sat){
+  let k='';try{k=hafKey(sat)}catch(e){return''}
+  if(k===null)return'';
+  let r=k?HAFS[k]:null;
+  if(!r){const p=parashaOf(sat);if(!p||PD().d[ymd(sat)]==null)return'';const P=p.split(/[–-]/).map(x=>x.trim());const q=P.includes('נצבים')?'נצבים':P[P.length-1];r=P.includes('אחרי מות')&&P.length>1?['התשפוט','יחזקאל כב','הלא כבני כושיים']:HAFP[q]||HAFP[q.replace('חקת','חוקת')];if(!r)return''}
+  return r[0]+' ('+r[1]+')'+(r[2]?' · אשכנזים: '+r[2]:'');
+}
 function shabNames(sat){
   const{d,m,y}=hebParts(sat),o=[];const leap=((7*y+1)%19)<7,AM=leap?'Adar II':'Adar';
   const hit=(mm,dd,a,b)=>{for(let k=a;k<=b;k++){const q=hebParts(addDays(sat,k));if(q.m===mm&&q.d===dd)return true}return false};
@@ -2606,7 +2637,7 @@ function shabTopLine(){const sat=shabWindow();if(!sat)return'';const f=addDays(s
 function chagTopLine(){const c=chagItems(new Date(),2)[0];if(!c)return'';return c.em+' '+c.h.join(' · ')+(c.rows.length?' · '+c.rows.map(r=>r[0].replace(/^\S+ /,'')+' '+r[1]).join(' · '):'')}
 function shabBanner(){const sat=shabWindow(),ch=chagItems(new Date(),2);if(!sat&&!ch.length)return'';
   let h='';if(sat){const f=addDays(sat,-1),zf=zmanim(f),zs=zmanim(sat),n=new Date();const inS=n>=zf.candle40&&n<zs.tzeit;const nm=shabNames(sat);
-    h+=`<button class="shb" onclick="go('shabbat')"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>${inS?'שבת שלום! ':''}שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}<span>הדלקת נרות <b>${CB(zf)}</b> · צאת השבת <b>${hm(zs.tzeit)}</b></span><small>${inS?diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf['candle'+CMIN()]?diffTxt(Math.round((zf['candle'+CMIN()]-n)/6e4))+' לכניסת השבת':''} · לכל זמני השבת ‹</small></div></button>`}
+    h+=`<button class="shb" onclick="go('shabbat')"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>${inS?'שבת שלום! ':''}שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}${hafOf(sat)?`<span class="shb-hf">📜 הפטרה: <b>${esc(hafOf(sat))}</b></span>`:''}<span>הדלקת נרות <b>${CB(zf)}</b> · צאת השבת <b>${hm(zs.tzeit)}</b></span><small>${inS?diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf['candle'+CMIN()]?diffTxt(Math.round((zf['candle'+CMIN()]-n)/6e4))+' לכניסת השבת':''} · לכל זמני השבת ‹</small></div></button>`}
   ch.forEach(c=>{const cn=/חנוכה/.test(c.h.join(' '));h+=`<button class="shb chg" onclick="go('${cn?'kun':'shabbat'}')"><div class="shb-ic">${ic(chagIc(c.h))}</div><div class="shb-x"><b>${esc(c.h.join(' · '))}</b><span>${iso(c.x)===iso(new Date())?'היום':'מחר'} · ${hebDate(c.x,1)}</span>${c.rows.map(r=>`<span>${esc(r[0])} <b>${esc(r[1])}</b></span>`).join('')}${cn?'<small>📖 לחצו לסדר ההדלקה והברכות ‹</small>':''}</div></button>`});
   return h}
 /* ===== 🕯️ מסך שבת וחגים ===== */
@@ -2625,7 +2656,7 @@ function shabbatV(){
   return `<div class="sb-hero">
     <div class="zm-hd"><button class="zm-nav" aria-label="שבת קודמת" onclick="${step(-7)}">›</button><div style="flex:1;text-align:center"><div class="sb-ic">${ic('shab2','big')}</div><div class="sb-h1">${inS?'שבת שלום! ':''}שבת ${esc(par)}</div>
     <div class="zm-h2">${hebDate(sat)} · ${gStr(sat)}</div></div><button class="zm-nav" aria-label="שבת הבאה" onclick="${step(7)}">‹</button></div>
-    ${nm.length?`<div class="zm-tags">${nm.map(x=>`<span>✨ ${esc(x)}</span>`).join('')}</div>`:''}
+    ${nm.length?`<div class="zm-tags">${nm.map(x=>`<span>✨ ${esc(x)}</span>`).join('')}</div>`:''}${hafOf(sat)?`<div class="sb-hf">📜 הפטרה: <b>${esc(hafOf(sat))}</b></div>`:''}
     ${cd?`<div class="sb-cd">${cd}</div>`:''}
     <div class="sb-tiles">${tile('candle','הדלקת נרות',hm(zf['candle'+CMIN()]),'לנוהגים '+CMIN()+' דק׳ · לנוהגים '+COTH()+' דק׳: '+hm(zf['candle'+COTH()]))}${tile('sunset','שקיעה ביום שישי',hm(zf.set),'')}${tile('havdala','צאת השבת',hm(zs.tzeit),'')}${tile('stars','רבנו תם',hm(zs.rt),'')}</div>${cminChips()}${luachChips()}
     <div class="zm-loc">📍 ${esc(LOC().name)}${ST.sat?` · <button class="zm-lnk" onclick="ST.sat='';render()">חזרה לשבת הקרובה</button>`:''}</div>
