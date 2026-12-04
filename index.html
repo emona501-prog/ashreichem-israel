@@ -25,7 +25,7 @@ body.contrast{--bg:#fff;--card:#fff;--ink:#000;--muted:#222;--line:#000;--pri:#0
 body.contrast .card,body.contrast .btn,body.contrast .chip{border:2px solid #000!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs)}
-html,body{overflow-x:hidden;max-width:100%}
+html,body{overflow-x:hidden;max-width:100%}@supports (overflow:clip){html,body{overflow-x:clip}}
 .ntf-row{display:flex;gap:8px;margin:0 0 12px}.ntf-sw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:5px 12px;min-height:37px;border-radius:12px;border:1.5px solid #cfd5dd;background:#eef0f3;color:#4b5563;font:inherit;cursor:pointer;text-align:right}
 .ntf-sw.on{background:#e8f7ee;border-color:#8fd3a8;color:#14532d}.ntf-ic{font-size:17px;line-height:1}.ntf-tx{flex:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ntf-k{width:38px;height:22px;border-radius:11px;background:#b9c0ca;position:relative;flex:none;transition:.2s}.ntf-k i{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
@@ -479,8 +479,8 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
     <button class="iconbtn" aria-label="כניסת גבאים" onclick="openLogin()">🔑</button>
    </div>
   </div>
-  <div class="ticker" id="ticker" role="marquee" aria-label="עדכונים אחרונים" onclick="openUpdates()"></div>
   <div id="rolebar"></div>
+  <div class="ticker" id="ticker" role="marquee" aria-label="עדכונים אחרונים" onclick="openUpdates()"></div>
 </header>
 <main id="view" tabindex="-1"></main>
 <nav class="nav" aria-label="תפריט ראשי">
@@ -762,6 +762,9 @@ function kunV(){if(!KUN){fetch('chanuka.json').then(r=>r.json()).then(d=>{KUN=d;
   <div class="chips">${KUN.map((x,i)=>`<button class="chip ${i===t?'on':''}" onclick="ST.k=${i};render();scrollTo(0,0)">${esc(x.t.replace(/[֑-ׇ]/g,'').replace('לשמונת ימי חנוכה','לכל נר').replace(' לימי חנוכה',''))}</button>`).join('')}</div>
   <div class="card kun"><h2 class="kun-t">${esc(c.t)}</h2>${c.i.map(it=>it.b.map(blk).join('')).join('')}</div>
   ${t<KUN.length-1?`<button class="btn sec" style="width:100%" onclick="ST.k=${t+1};render();scrollTo(0,0)">הבא: ${esc(KUN[t+1].t)} ‹</button>`:''}`}
+/* הכותרת נגללת למעלה, והפס הרץ נשאר תמיד דבוק לראש המסך (בכל מדור ובכל גלילה) */
+function stickTop(){try{const h=document.querySelector('header.top'),t=document.getElementById('ticker');if(h&&t)h.style.top=-t.offsetTop+'px'}catch(e){}}
+window.addEventListener('resize',stickTop);setTimeout(stickTop,300);setInterval(stickTop,3000);
 /* ===== 📢 פס מודעות תחתון – משתמשים שולחים מודעה קצרה, המנהל מאשר, רצה בתחתית המסך. בינתיים בחינם – סופרים חשיפות ===== */
 const btDay=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
 const btEnd=a=>+a.end||((+a.okAt||+a.at||0)+(a.hrs?+a.hrs*36e5:(+a.dur||1)*864e5));
@@ -1045,7 +1048,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v180';
+const APP_V='ashreichem-v181';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1119,7 +1122,7 @@ function goBack(){if($('#modals').innerHTML){closeModal();return}if(SAYING)saySt
   const p=NAV.pop();if(p){if(TAB==='compass'&&p.t!=='compass')stopCompass();TAB=p.t;ST=p.st;render();setTimeout(()=>window.scrollTo(0,p.y||0),0)}else if(TAB!=='home'){go('home',{},1)}}
 function backBtn(){if(history.state&&(history.state.nav||history.state.m))history.back();else goBack()}
 addEventListener('popstate',()=>{if(window._gdSkip){window._gdSkip=0;return}if(guideClose(true))return;goBack()});
-function render(){
+function render(){setTimeout(stickTop,0);
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB||(TAB==='shul'&&b.dataset.t==='shuls')||(['hill','board','mine','zrem','admin','updates','acts','compass','zmanim','thyomi','conv','th2','mny','inbox','gab','reqs'].includes(TAB)&&b.dataset.t==='more')));
   $('#appName').textContent=S.settings.appName;document.title=S.settings.appName;
   {const n=new Date();$('#hdate').textContent=(n.getDay()===6?'שבת קודש':'יום '+DAYNAMES[n.getDay()])+' · '+hebDate(n)+' · '+gStr(n);}
