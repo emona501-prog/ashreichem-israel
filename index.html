@@ -849,7 +849,7 @@ const CH_X=[0.9163,0.8127,0.71,0.6116,0.3901,0.2898,0.1858,0.0833],CH_ORD=['','�
 function chanN(off){const d=addDays(new Date(),off);d.setHours(12,0,0,0);const m=holidaysOn(addDays(d,1)).map(t=>t.match(/חנוכה – נר (.+)/)).find(Boolean);return m?hebNumVal(m[1]):0}
 function chanLt(off){try{const d=addDays(new Date(),off);d.setHours(12,0,0,0);const z=zmanim(d),w=d.getDay(),t=w===5?z.plag:w===6?z.out:z.set;return t?t.getTime():NaN}catch(e){return NaN}}
 function chanNow(){if(window.__chanFake)return window.__chanFake;try{const now=Date.now(),a=chanN(0);if(a){const L=chanLt(0);if(!isNaN(L)&&now>=L)return{n:a,big:now<L+18e5}}
-  const b=chanN(-1);if(!b)return null;if(!a){const z=zmanim((()=>{const d=new Date();d.setHours(12,0,0,0);return d})());if(z.tzeitW&&now>z.tzeitW.getTime())return null}return{n:b,big:false}}catch(e){return null}}
+  const b=chanN(-1);if(!b)return a?{n:a,big:false,pre:true}:null;if(!a){const z=zmanim((()=>{const d=new Date();d.setHours(12,0,0,0);return d})());if(z.tzeitW&&now>z.tzeitW.getTime())return null}return{n:b,big:false}}catch(e){return null}}
 function chanHtml(n,A){let f='<i class="chan-f sh" style="left:50.06%;top:6.2%"></i>';for(let k=0;k<n;k++)f+='<i class="chan-f" style="left:'+(100*CH_X[k]).toFixed(2)+'%;top:11.6%;animation-delay:-'+((k*.37)%1.3).toFixed(2)+'s"></i>';
   return '<div class="chan-m'+(A?' al':'')+'"><img src="'+(A?'chanukia_a.webp':'chanukia.webp')+'" alt="חנוכיה" draggable="false">'+f+'</div>'}
 const chanKey=()=>new Date().toDateString();
@@ -1067,7 +1067,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v183';
+const APP_V='ashreichem-v184';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
