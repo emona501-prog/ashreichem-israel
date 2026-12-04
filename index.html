@@ -641,7 +641,7 @@ let ALLSH=null;
 function shVis(v){if(!v.pend||S.settings.shulAuto)return true;const R=REAL_ROLE||ROLE,u=(C.auth&&C.auth.currentUser&&C.auth.currentUser.uid)||'';return !!(R&&(R.type==='admin'||R.sid===v.id))||v.owner===u}
 function shFilter(){if(ALLSH){ALLSH.forEach(shCm);S.shuls=ALLSH.filter(shVis)}}
 /* כניסת שבת לפי בית הכנסת (40/20 דק׳) – מוצמד לכל תפילה כדי שזמנים "לפני הדלקת נרות" יחושבו לפי בית הכנסת */
-function shCm(s){const c=+s.cmin||0;['prayers','events','once'].forEach(k=>(s[k]||[]).forEach(x=>{try{Object.defineProperty(x,'_cm',{value:c,enumerable:false,writable:true,configurable:true})}catch(e){}}))}
+function shCm(s){const c={c:+s.cmin||0,l:s.luach||''};['prayers','events','once'].forEach(k=>(s[k]||[]).forEach(x=>{try{Object.defineProperty(x,'_cm',{value:c,enumerable:false,writable:true,configurable:true})}catch(e){}}))}
 const canEdit=sid=>ROLE&&(ROLE.type==='admin'||(ROLE.type==='gabbai'&&ROLE.sid===sid));
 const inNh=s=>!U.nh||s.nh===U.nh;
 /* ===== ✍️ עיצוב טקסט קליל: *מודגש* _נטוי_ ~קו חוצה~ __קו תחתון__ ==מרקר== (כמו בוואטסאפ) ===== */
@@ -720,12 +720,14 @@ const RELB={set:'השקיעה',tzeit:'צאת הכוכבים',rt:'צאת ר״ת',
 const isRel=t=>typeof t==='string'&&t[0]==='@';
 function parseRel(t){const m=/^@(\w+)([+-])(\d+)$/.exec(t||'');return m?{b:m[1],s:m[2],n:+m[3]}:null}
 function minTxt(n){return({45:'שלושת רבעי שעה',60:'שעה',75:'שעה ורבע',90:'שעה וחצי',120:'שעתיים',150:'שעתיים וחצי',180:'שלוש שעות',210:'שלוש שעות וחצי',240:'ארבע שעות'})[n]||n+' דק׳'}
-function relLabel(t,d){const r=parseRel(t);if(!r)return'';const B=r.b==='tzeit'&&(d==='sat'||d==='mz')?'צאת השבת':RELB[r.b]||r.b;if(!r.n)return r.b==='set'?'בשקיעה':B;return minTxt(r.n)+(r.s==='-'?' לפני ':' אחרי ')+B}
+function relLabel(t,d,cm){const _r=relLabel0(t,d);if(!_r||!cm||typeof cm!=='object')return _r;const r=parseRel(t);if(!r)return _r;return _r+(r.b==='candle'&&cm.c?' (הדלקה '+cm.c+' דק׳ לפני השקיעה)':(r.b==='set'||r.b==='tzeit')&&cm.l?' · לפי '+(LUACH.find(x=>x[0]===cm.l)||['',''])[1]:'')}
+function relLabel0(t,d){const r=parseRel(t);if(!r)return'';const B=r.b==='tzeit'&&(d==='sat'||d==='mz')?'צאת השבת':RELB[r.b]||r.b;if(!r.n)return r.b==='set'?'בשקיעה':B;return minTxt(r.n)+(r.s==='-'?' לפני ':' אחרי ')+B}
 const _zc={};
-function zAt(dt){const k=iso(dt);return _zc[k]||(_zc[k]=zmanim(dt,DEF_LOC,1))}
+function zAt(dt,lu){const k=iso(dt)+(lu||'');return _zc[k]||(_zc[k]=zmanim(dt,DEF_LOC,lu||1))}
 function resolveTm(t,dt,cm){
   if(!isRel(t))return t||'';const r=parseRel(t);if(!r)return'';
-  const z=zAt(dt||new Date());const base=r.b==='candle'?z['candle'+(cm===40||cm===20?cm:CMIN())]:z[r.b];if(!base)return'';
+  const cc=cm&&typeof cm==='object'?+cm.c||0:+cm||0,lu=cm&&typeof cm==='object'?cm.l||'':'';
+  const z=zAt(dt||new Date(),lu);const base=r.b==='candle'?z['candle'+(cc===40||cc===20?cc:CMIN())]:z[r.b];if(!base)return'';
   const d=addM(base,(r.s==='-'?-1:1)*r.n);const ms=d.getTime();
   const q=r.b==='rt'?new Date(Math.ceil(ms/6e4)*6e4):new Date(Math.floor(ms/6e4)*6e4);return hm(q);
 }
@@ -890,7 +892,7 @@ function collect(kind,day,filter,dt){
     (s[kind]||[]).forEach(x=>{if(H.has(x.id))return;
     const ds=DAYSETS[x.d];if(!ds||!ds.d.includes(day))return;
     if(filter&&!filter(x))return;
-    out.push({...x,rel:isRel(x.tm)?x.tm:'',tm:resolveTm(x.tm,date,x._cm||+s.cmin||0),s});
+    out.push({...x,rel:isRel(x.tm)?x.tm:'',tm:resolveTm(x.tm,date,x._cm||{c:+s.cmin||0,l:s.luach||''}),s});
   })});
   const k=x=>x.tm?toMin(x.tm):9999;return out.sort((a,b)=>k(a)-k(b));
 }
@@ -1227,7 +1229,7 @@ function findList(){const day=F_.day,dt=dateForDay(day);
   if(!L.length)return `<div class="empty-msg">לא נמצאו מניינים בטווח ${mm2t(F_.from)}–${mm2t(F_.to)}. נסו להרחיב את הטווח.</div>`;
   return `<div class="muted" style="text-align:center;margin:4px 0 8px">נמצאו ${L.length} מניינים${F_.sort==='dist'&&MYLL?' · ממוינים לפי מרחק':''}</div>`+L.map(p=>{const df=toMin(p.tm)-nm,past=today&&df<0,v=verOf(p.s,p);
     return `<div class="fcard${past?' past':''}"><div class="fc-h" onclick="go('shul',{id:'${p.s.id}'})"><div><b>${esc(p.s.name)}</b><span class="muted">${esc(p.s.nh||'')}${p.s.nusach?' · <i>'+esc(p.s.nusach)+'</i>':''}</span></div>${p.dist!=null?`<span class="fc-d">📍 ${fmtDist(p.dist)}</span>`:''}</div>
-    <div class="fc-p"><div class="fc-t">${esc(p.tm)}</div><div class="fc-x"><b>${esc(p.t)}</b>${p.rel?`<small>⏱ ${relLabel(p.rel,p.d)}</small>`:''}${p.n?`<small>${esc(p.n)}</small>`:''}</div>${today&&!past?`<span class="badge ${df<=30?'soon':''}">${diffTxt(df)}</span>`:''}</div>
+    <div class="fc-p"><div class="fc-t">${esc(p.tm)}</div><div class="fc-x"><b>${esc(p.t)}</b>${p.rel?`<small>⏱ ${relLabel(p.rel,p.d,p._cm)}</small>`:''}${p.n?`<small>${esc(p.n)}</small>`:''}</div>${today&&!past?`<span class="badge ${df<=30?'soon':''}">${diffTxt(df)}</span>`:''}</div>
     <div class="fc-v">${v}</div>${today?liveBadge(p.s.id,p.id):''}
     <div class="fc-a">${today&&liveWin(p)?liveBtn(p.s.id,p.id):''}<a class="fbtn" href="${walkUrl(p.s)}" target="_blank" rel="noopener">🚶 ניווט</a><button class="fbtn" onclick="verDo('${p.s.id}','${p.id}')" aria-label="הזמן נכון">👍 נכון</button><button class="fbtn" onclick="fixRep('${p.s.id}','${p.id}')">⚠️ טעות?</button><button class="fbtn" onclick="mnyShare('${p.s.id}','${p.id}')" aria-label="שיתוף">📤 שיתוף</button></div></div>`}).join('')}
 function mnyShare(sid,pid){const s=shul(sid),p=prAll(s).find(x=>x.id===pid);if(!s||!p)return;const tm=resolveTm(p.tm,dateForDay(F_.day??new Date().getDay()),p._cm);
@@ -1448,7 +1450,7 @@ function prayerRow(p,day){
   const past=today&&df<0;
   return `<div class="row ${past?'past':''}" onclick="go('shul',{id:'${p.s.id}'})" style="cursor:pointer">
     <div class="time">${esc(p.tm)||'<small style="font-size:.7rem">'+esc(p.n||'')+'</small>'}</div>
-    <div class="main"><b>${esc(p.t||p.title)} · ${esc(String(p.s.name||'').split(/ [–-] /)[0])}</b>${today&&p.id?liveBadge(p.s.id,p.id):''}${p.end?`<span class="muted">עד ${esc(p.end)} · </span>`:''}<span class="muted">${p.rel?'⏱ '+relLabel(p.rel,p.d)+' · ':''}${esc(p.s.nh)}${p.n?' · '+esc(p.n):''}${p.who?' · '+esc(p.who):''}</span></div>
+    <div class="main"><b>${esc(p.t||p.title)} · ${esc(String(p.s.name||'').split(/ [–-] /)[0])}</b>${today&&p.id?liveBadge(p.s.id,p.id):''}${p.end?`<span class="muted">עד ${esc(p.end)} · </span>`:''}<span class="muted">${p.rel?'⏱ '+relLabel(p.rel,p.d,p._cm)+' · ':''}${esc(p.s.nh)}${p.n?' · '+esc(p.n):''}${p.who?' · '+esc(p.who):''}</span></div>
     ${today&&!past?`<span class="badge ${df<=30?'soon':''}">${diffTxt(df)}</span>`:''}
   </div>`;
 }
@@ -1700,11 +1702,11 @@ function shulPage(){
   ${ed&&!s.payUrl?`<div class="card pay-c"><b>💳 עובדים עם נדרים פלוס?</b><div class="muted" style="font-size:.85rem;margin:2px 0 8px">הדביקו את הקישור לעמוד התרומות של בית הכנסת – ויופיע כאן כפתור "תשלום נדרים ותרומות" לכל המתפללים. הכסף עובר ישירות לבית הכנסת.</div><button class="btn" style="width:100%;background:#d63c6b" onclick="payConnect('${s.id}')">💳 לחיבור – הדבקת קישור</button></div>`:''}
   ${ed?proEdCard(s):''}${proPinHtml(s)}${proDonHtml(s)}${proAliyotHtml(s)}
   ${s.notes?`<div class="card hl" style="white-space:pre-line"><b>ℹ️ הודעות בית הכנסת</b>\n${linkify(s.notes)}</div>`:''}
-  ${onceCard(s,ed)}<div class="card"><h3>🕰️ זמני תפילות</h3>${+s.cmin?(()=>{const z=zmanim(nextDateIn('fri'));return `<div class="muted" style="margin:-4px 0 8px">🕯️ כניסת שבת בבית הכנסת: הדלקת נרות <b>${hm(z['candle'+s.cmin])}</b> (${s.cmin} דק׳ לפני השקיעה)</div>`})():''}
-    ${gp.length?gp.map(([d,a])=>`<div style="margin-bottom:8px"><span class="badge gold">${DAYSETS[d]?.l||d}${shabTag(d)}</span>${a.map(p=>p.t==='זמן'?`<div class="row"><div class="time" style="color:var(--acc);font-size:1.1rem">${esc(dispTm(p))}</div><div class="main"><b>${esc(p.n)}</b></div></div>`:`<div class="row"><div class="time">${esc(dispTm(p))}</div><div class="main"><b>${esc(p.t)}</b>${p.rel||isRel(p.tm)?`<span class="badge" style="margin-inline-start:6px">⏱ ${relLabel(p.tm)}</span>`:''}${p.n?`<span class="muted" style="display:block">${esc(p.n)}</span>`:''}</div><button class="btn ghost sm" aria-label="תזכורת" onclick="remind('${s.id}','prayers','${p.id}')">🔔</button></div>`).join('')}</div>`).join(''):'<div class="empty-msg">עדיין לא הוזנו זמנים</div>'}
+  ${onceCard(s,ed)}<div class="card"><h3>🕰️ זמני תפילות</h3>${+s.cmin||s.luach?(()=>{const z=zmanim(nextDateIn('fri'),DEF_LOC,s.luach||1);return `<div class="muted" style="margin:-4px 0 8px">${+s.cmin?`🕯️ כניסת שבת בבית הכנסת: הדלקת נרות <b>${hm(z['candle'+s.cmin])}</b> (${s.cmin} דק׳ לפני השקיעה)`:''}${+s.cmin&&s.luach?' · ':''}${s.luach?'📅 הזמנים לפי '+(LUACH.find(x=>x[0]===s.luach)||['',''])[1]:''}</div>`})():''}
+    ${gp.length?gp.map(([d,a])=>`<div style="margin-bottom:8px"><span class="badge gold">${DAYSETS[d]?.l||d}${shabTag(d)}</span>${a.map(p=>p.t==='זמן'?`<div class="row"><div class="time" style="color:var(--acc);font-size:1.1rem">${esc(dispTm(p))}</div><div class="main"><b>${esc(p.n)}</b></div></div>`:`<div class="row"><div class="time">${esc(dispTm(p))}</div><div class="main"><b>${esc(p.t)}</b>${p.rel||isRel(p.tm)?`<span class="badge" style="margin-inline-start:6px">⏱ ${relLabel(p.tm,'',p._cm)}</span>`:''}${p.n?`<span class="muted" style="display:block">${esc(p.n)}</span>`:''}</div><button class="btn ghost sm" aria-label="תזכורת" onclick="remind('${s.id}','prayers','${p.id}')">🔔</button></div>`).join('')}</div>`).join(''):'<div class="empty-msg">עדיין לא הוזנו זמנים</div>'}
   </div>
   <div class="card"><h3>📚 שיעורים ופעילויות</h3>
-    ${ge.length?ge.map(([d,a])=>`<div style="margin-bottom:8px"><span class="badge gold">${DAYSETS[d]?.l||d}${shabTag(d)}</span>${a.map(e=>`<div class="row"><div class="time">${e.tm?esc(dispTm(e)):'<small style="font-size:.75rem">'+esc(e.n)+'</small>'}</div><div class="main"><b>${esc(e.title)}</b><span class="muted">${isRel(e.tm)?'⏱ '+relLabel(e.tm)+' · ':''}${e.end?'עד '+esc(e.end)+' · ':''}${esc(e.c)}${e.who?' · '+esc(e.who):''}${e.n?' · '+esc(e.n):''}</span></div><button class="btn ghost sm" aria-label="תזכורת" onclick="remind('${s.id}','events','${e.id}')">🔔</button></div>`).join('')}</div>`).join(''):'<div class="empty-msg">אין פעילויות רשומות</div>'}
+    ${ge.length?ge.map(([d,a])=>`<div style="margin-bottom:8px"><span class="badge gold">${DAYSETS[d]?.l||d}${shabTag(d)}</span>${a.map(e=>`<div class="row"><div class="time">${e.tm?esc(dispTm(e)):'<small style="font-size:.75rem">'+esc(e.n)+'</small>'}</div><div class="main"><b>${esc(e.title)}</b><span class="muted">${isRel(e.tm)?'⏱ '+relLabel(e.tm,'',e._cm)+' · ':''}${e.end?'עד '+esc(e.end)+' · ':''}${esc(e.c)}${e.who?' · '+esc(e.who):''}${e.n?' · '+esc(e.n):''}</span></div><button class="btn ghost sm" aria-label="תזכורת" onclick="remind('${s.id}','events','${e.id}')">🔔</button></div>`).join('')}</div>`).join(''):'<div class="empty-msg">אין פעילויות רשומות</div>'}
   </div>
   ${proLinksHtml(s)}
   ${alonShulSec(s)}
@@ -1713,7 +1715,7 @@ function shulPage(){
     ${s.photos.length?`<div class="gallery">${s.photos.map((p,i)=>`<div style="background-image:url(${p})" onclick="viewImg('${s.id}',${i})">${ed?`<button class="x" aria-label="מחק" onclick="event.stopPropagation();delPhoto('${s.id}',${i})">✕</button>`:''}</div>`).join('')}</div>`:'<div class="empty-msg">אין עדיין תמונות</div>'}
   </div>`;
 }
-function shareShul(id){const s=shul(id);const t=`*${s.name}*\n📍 ${s.address}, ${s.nh}\n\n`+[...s.prayers].filter(p=>p.t!=='זמן').map(p=>`${p.t} (${DAYSETS[p.d]?.l}) – ${dispTm(p)}${isRel(p.tm)?' ('+relLabel(p.tm)+')':''}`).join('\n')+`\n\nמתוך אפליקציית ${S.settings.appName}`;window.open('https://wa.me/?text='+encodeURIComponent(t))}
+function shareShul(id){const s=shul(id);const t=`*${s.name}*\n📍 ${s.address}, ${s.nh}\n\n`+[...s.prayers].filter(p=>p.t!=='זמן').map(p=>`${p.t} (${DAYSETS[p.d]?.l}) – ${dispTm(p)}${isRel(p.tm)?' ('+relLabel(p.tm,'',p._cm)+')':''}`).join('\n')+`\n\nמתוך אפליקציית ${S.settings.appName}`;window.open('https://wa.me/?text='+encodeURIComponent(t))}
 function viewImg(id,i){modal(`<img src="${shul(id).photos[i]}" style="width:100%;border-radius:14px" alt="תמונה מבית הכנסת">`,'תמונה')}
 
 /* ===== פעילויות ===== */
@@ -2223,7 +2225,7 @@ function heNum(n){const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['
 /* ===== תזכורות / התראות ===== */
 function remind(sid,kind,id,once){
   const s=shul(sid),x=(kind==='prayers'?prAll(s):s[kind]).find(q=>q.id===id);if(x&&x.date)once=1;const title=(x.t||x.title)+' · '+s.name;const nx=remNext(x);
-  window._r={title,tm:x.tm,d:x.d,sid,_nx:nx?iso(nx.dt):''};const shown=dispTm(x)+(isRel(x.tm)?' ('+relLabel(x.tm)+')':'');
+  window._r={title,tm:x.tm,d:x.d,sid,_nx:nx?iso(nx.dt):''};const shown=dispTm(x)+(isRel(x.tm)?' ('+relLabel(x.tm,'',x._cm)+')':'');
   const relOk=RELAY()&&PUSH.on;
   modal(`<div style="text-align:center">${ic('alarm','big')}</div><b>${esc(title)}</b><div class="muted">${DAYSETS[x.d]?.l} · ${shown}${nx?` · הבא: ${iso(nx.dt)===iso(new Date())?'היום':'יום '+DAYNAMES[nx.dt.getDay()]} ${nx.tm}`:''}</div>
   <label class="f">כמה זמן לפני להזכיר?</label><div class="chips" id="rbC">${[5,10,15,30].map(v=>`<button class="chip ${v===10?'on':''}" data-v="${v}" onclick="this.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===this))">${v===30?'חצי שעה':v+' דק׳'}</button>`).join('')}</div>
@@ -2425,7 +2427,7 @@ function zmanim(dt,loc,fix){
   Object.assign(z,{shmaM:addM(z.alot,3*m),shmaG:addM(z.rise,3*g),tfM:addM(z.alot,4*m),tfG:addM(z.rise,4*g),chatzot:addM(z.rise,6*g),
     mg:addM(z.rise,6.5*g),mk:addM(z.rise,9.5*g),plag:addM(z.rise,10.75*g),rt:addM(z.set,72),candle:addM(z.setE||z.set,-CMIN()),candle20:addM(z.setE||z.set,-20),candle40:addM(z.setE||z.set,-40),shaa:g});
   /* לוח לפי בחירת המשתמש (בהגדרות): שקיעה וצאת הכוכבים. זמנים של בתי כנסת (fix) תמיד לפי הלוח הקבוע, כדי שיהיו זהים לכולם */
-  const LU=!fix&&U&&U.luach;
+  const LU=typeof fix==='string'?fix:(!fix&&U&&U.luach);
   if(LU==='ohc'){const st=sunT(dt,lat,lng,91.7,0);if(st){z.tzeitW=new Date(Math.round((+st+13.5*g*1000)/6e4)*6e4);z.out=sunT(dt,lat,lng,97.8,0)}z.set=z.setE||z.set}
   else if(LU==='ysh'){z.tzeitW=sunT(dt,lat,lng,95.55,0);z.set=z.setE||z.set}
   if(LU)z.tzeit=(dt.getDay()===6||holidaysOn(dt).some(t=>/^(ראש השנה|יום הכיפורים|סוכות|שמיני עצרת|פסח|שביעי של פסח|שבועות)/.test(t)))?z.out:z.tzeitW;
@@ -3317,10 +3319,10 @@ const TMODES=[['fixed','🕐 שעה קבועה'],['set-','דק׳ לפני השק
 function tmCtl(arr,i,tm){
   const r=parseRel(tm);const mode=r?r.b+r.s:'fixed';
   return `<div class="tmctl"><select class="inp" aria-label="סוג הזמן" onchange="setTmMode('${arr}',${i},this.value)">${TMODES.map(([v,l])=>`<option value="${v}" ${v===mode?'selected':''}>${l}</option>`).join('')}</select>
-  ${r?`<input class="inp" type="number" min="0" max="240" inputmode="numeric" aria-label="מספר דקות" value="${r.n}" oninput="setTmVal('${arr}',${i},this.value)"><span class="muted tmprev" id="tp_${arr}_${i}">היום: ${resolveTm(tm,nextDateIn(ED[arr][i].d),+(ED&&ED.cmin)||0)||'—'}</span>`:`<input class="inp" type="time" aria-label="שעה" value="${esc(tm||'')}" onchange="ED.${arr}[${i}].tm=this.value">`}</div>`;
+  ${r?`<input class="inp" type="number" min="0" max="240" inputmode="numeric" aria-label="מספר דקות" value="${r.n}" oninput="setTmVal('${arr}',${i},this.value)"><span class="muted tmprev" id="tp_${arr}_${i}">היום: ${resolveTm(tm,nextDateIn(ED[arr][i].d),{c:+(ED&&ED.cmin)||0,l:ED&&ED.luach||''})||'—'}</span>`:`<input class="inp" type="time" aria-label="שעה" value="${esc(tm||'')}" onchange="ED.${arr}[${i}].tm=this.value">`}</div>`;
 }
-function setTmMode(arr,i,mode){const it=ED[arr][i];const r=parseRel(it.tm);if(mode==='fixed')it.tm=r?resolveTm(it.tm,nextDateIn(it.d),+(ED&&ED.cmin)||0):(it.tm||'20:00');else it.tm='@'+mode.slice(0,-1)+mode.slice(-1)+(r?r.n:(mode==='set-'?20:0));drawEd()}
-function setTmVal(arr,i,v){const it=ED[arr][i];const r=parseRel(it.tm);if(!r)return;it.tm='@'+r.b+r.s+Math.max(0,parseInt(v)||0);const el=$('#tp_'+arr+'_'+i);if(el)el.textContent='היום: '+(resolveTm(it.tm,nextDateIn(it.d),+(ED&&ED.cmin)||0)||'—')}
+function setTmMode(arr,i,mode){const it=ED[arr][i];const r=parseRel(it.tm);if(mode==='fixed')it.tm=r?resolveTm(it.tm,nextDateIn(it.d),{c:+(ED&&ED.cmin)||0,l:ED&&ED.luach||''}):(it.tm||'20:00');else it.tm='@'+mode.slice(0,-1)+mode.slice(-1)+(r?r.n:(mode==='set-'?20:0));drawEd()}
+function setTmVal(arr,i,v){const it=ED[arr][i];const r=parseRel(it.tm);if(!r)return;it.tm='@'+r.b+r.s+Math.max(0,parseInt(v)||0);const el=$('#tp_'+arr+'_'+i);if(el)el.textContent='היום: '+(resolveTm(it.tm,nextDateIn(it.d),{c:+(ED&&ED.cmin)||0,l:ED&&ED.luach||''})||'—')}
 /* ===== ✨ הדבקה חכמה: טקסט חופשי (למשל הודעת וואטסאפ מהגבאי) ← תפילות ושיעורים ===== */
 const SP_KW=[['מנחה גדולה','p','מנחה','מנחה גדולה'],['מנחה קטנה','p','מנחה','מנחה קטנה'],['קבלת שבת','p','קבלת שבת',''],['שחרית','p','שחרית',''],['מנחה','p','מנחה',''],['ערבית','p','ערבית',''],['מעריב','p','ערבית',''],['מוסף','p','מוסף',''],
   ['דף יומי','e','שיעור תורה','דף יומי'],['הדף היומי','e','שיעור תורה','הדף היומי'],['שיעור','e','שיעור תורה',''],['תהילים','e','תהילים',''],['הלכה יומית','e','שיעור תורה','הלכה יומית'],['ליל שישי','e','שיעור תורה','ליל שישי'],['אבות ובנים','e','ילדים','אבות ובנים'],['דרשה','e','שיעור תורה','דרשה'],['דרשת','e','שיעור תורה','דרשה']];
@@ -3529,7 +3531,7 @@ async function spFiles(list){const F=[...(list||[])];if(!F.length)return;const t
   setTimeout(spRun,300)}
 async function spFile(f){return spFiles([f])}
 function spRun(){const t=$('#spT').value;if(!t.trim())return toast('הדביקו טקסט');SP=smartParse(t);SP.raw=t;spPrev()}
-function spTmTxt(it){if(!it.tm)return'<span style="color:#b3261e">לא זוהה זמן</span>';return isRel(it.tm)?`${relLabel(it.tm,it.d)} <span class="muted">(השבוע: ${resolveTm(it.tm,nextDateIn(it.d),+(ED&&ED.cmin)||0)})</span>`:it.tm}
+function spTmTxt(it){if(!it.tm)return'<span style="color:#b3261e">לא זוהה זמן</span>';return isRel(it.tm)?`${relLabel(it.tm,it.d)} <span class="muted">(השבוע: ${resolveTm(it.tm,nextDateIn(it.d),{c:+(ED&&ED.cmin)||0,l:ED&&ED.luach||''})})</span>`:it.tm}
 function spPrev(){
   const L=SP.items;
   modal(`<div class="muted" style="margin-bottom:6px">זוהו <b>${L.length}</b> פריטים. סמנו מה להוסיף – אחר כך אפשר לתקן כל פריט כרגיל בעריכה.</div>
@@ -3734,7 +3736,8 @@ function drawEd(isNew){
     <div><label class="f">שכונה${rq?' <span style="color:#b91c1c">*</span>':''}</label><select class="inp" onchange="ED.nh=this.value">${rq?`<option value="" ${!e.nh?'selected':''}>— בחרו שכונה —</option>`:''}${S.neighborhoods.map(n=>`<option ${n===e.nh?'selected':''}>${esc(n)}</option>`).join('')}${rq?`<option value="__other" ${e.nh==='__other'?'selected':''}>🌍 שכונה אחרת</option>`:''}</select></div>
     <div><label class="f">נוסח</label><input class="inp" list="nus" value="${esc(e.nusach)}" oninput="ED.nusach=this.value"><datalist id="nus"><option>ספרד</option><option>אשכנז</option><option>עדות המזרח</option><option>תימני</option><option>חב״ד</option></datalist></div>
   </div>
-  <label class="f">🕯️ כניסת שבת בבית הכנסת (הדלקת נרות)</label><div class="chips">${[[40,'לנוהגים 40 דק׳ לפני השקיעה'],[20,'לנוהגים 20 דק׳ לפני השקיעה']].map(([v,l])=>`<button class="chip ${(+e.cmin||0)===v?'on':''}" onclick="ED.cmin=${v};drawEd()">${l}</button>`).join('')}</div><div class="muted" style="font-size:.82rem">זמנים שהוגדרו "לפני הדלקת נרות" (למשל מנחה ערב שבת) יחושבו לפי הבחירה הזו${(()=>{const f=nextDateIn('fri'),z=zmanim(f);return z.candle40?` · השבוע: ${hm(z.candle40)} / ${hm(z.candle20)}`:''})()}</div>
+  <label class="f">🕯️ כניסת שבת בבית הכנסת (הדלקת נרות)</label><div class="chips">${[[40,'לנוהגים 40 דק׳ לפני השקיעה'],[20,'לנוהגים 20 דק׳ לפני השקיעה']].map(([v,l])=>`<button class="chip ${(+e.cmin||0)===v?'on':''}" onclick="ED.cmin=${v};drawEd()">${l}</button>`).join('')}</div><label class="f">📅 לוח הזמנים של בית הכנסת (שקיעה וצאת הכוכבים)</label><select class="inp" onchange="ED.luach=this.value;drawEd()">${LUACH.map(([v,l])=>`<option value="${v}" ${(e.luach||'')===v?'selected':''}>${l}</option>`).join('')}</select><div class="muted" style="font-size:.82rem">תפילות שהוגדרו לפי השקיעה או צאת הכוכבים (למשל "ערבית בצאת הכוכבים") יחושבו לפי הלוח הזה – לכל המתפללים</div>
+  <div class="muted" style="font-size:.82rem">זמנים שהוגדרו "לפני הדלקת נרות" (למשל מנחה ערב שבת) יחושבו לפי הבחירה הזו${(()=>{const f=nextDateIn('fri'),z=zmanim(f);return z.candle40?` · השבוע: ${hm(z.candle40)} / ${hm(z.candle20)}`:''})()}</div>
   <label class="f">כתובת</label><input class="inp" id="edAddr" value="${esc(e.address)}" oninput="ED.address=this.value">
   <label class="f">🗺️ מיקום על המפה</label><div id="edLoc">${edLocHtml()}</div>
   <label class="f">♿ נגישות</label><input class="inp" value="${esc(e.access||'')}" placeholder="לדוגמה: נגיש / יש מדרגות" oninput="ED.access=this.value">
@@ -3753,7 +3756,7 @@ function drawEd(isNew){
 
   <h3 style="margin-top:16px" id="edPr">🕰️ זמני תפילות</h3>
   <button class="btn sp-btn" id="edSp" onclick="smartPaste()">✨ קיבלתם את הזמנים בהודעה? הדביקו – והמערכת תסדר לבד</button>
-  ${e.prayers.map((p,i)=>`<div class="ed edc" data-id="${p.id||''}" style="--tc:${edClr(p.t)}"><div class="ed-hd"><span class="ed-no">${i+1}</span><b>${esc(p.t)}</b><span>· ${esc(DAYSETS[p.d]?.l||'')}</span><span class="ed-tm">${esc(isRel(p.tm)?relLabel(p.tm,p.d):(p.tm||''))}</span></div>
+  ${e.prayers.map((p,i)=>`<div class="ed edc" data-id="${p.id||''}" style="--tc:${edClr(p.t)}"><div class="ed-hd"><span class="ed-no">${i+1}</span><b>${esc(p.t)}</b><span>· ${esc(DAYSETS[p.d]?.l||'')}</span><span class="ed-tm">${esc(isRel(p.tm)?relLabel(p.tm,p.d,p._cm):(p.tm||''))}</span></div>
     <select class="inp" onchange="ED.prayers[${i}].t=this.value;drawEd()">${PT.map(x=>`<option ${x===p.t?'selected':''}>${x}</option>`).join('')}</select>
     <select class="inp" onchange="ED.prayers[${i}].d=this.value;drawEd()">${dsOpts(p.d)}</select>
     <button class="btn red sm" aria-label="מחיקה" onclick="ED.prayers.splice(${i},1);drawEd()">✕</button>
@@ -4481,7 +4484,7 @@ function outArea(where){const L=S.neighborhoods.filter(n=>n!=='__other').join(' 
   <button class="btn sec sm" style="width:100%;margin-top:6px" onclick="reqFallback('הכתובת זוהתה מחוץ לאזור')">📤 בכל זאת – לשלוח את הפרטים למנהל לבדיקה</button><button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="drawEd(true)">↩️ חזרה לטופס</button>`,'📍 מחוץ לאזור')}
 /* אם משהו נכשל – הפרטים לא הולכים לאיבוד: נשלחים למנהל בוואטסאפ במלואם */
 function reqText(){const e=ED||{},G=(e.gabbaim||[]).filter(g=>g.name||g.phone);
-  return `🕍 *בקשת הצטרפות – ${e.name||''}*\n📍 ${e.address||''}${e.nh&&e.nh!=='__other'?' ('+e.nh+')':''}${e.nusach?'\n📖 נוסח: '+e.nusach:''}\n👤 ${G.map(g=>(g.name||'')+' '+(g.phone||'')).join(' · ')}\n\n🕰️ *תפילות:*\n`+(e.prayers||[]).map(p=>'• '+(p.t||'')+' '+(String(p.tm||'').startsWith('@')?relLabel(p.tm,p.d):(p.tm||p.n||''))+(p.d?' ('+({wk:'חול',wk6:'א׳-ו׳',fri:'שישי',sat:'שבת',mz:'מוצ״ש'}[p.d]||p.d)+')':'')).join('\n')+((e.events||[]).length?`\n\n📚 *שיעורים:*\n`+(e.events||[]).map(x=>'• '+(x.title||x.t||'')+' '+(x.tm||'')).join('\n'):'')}
+  return `🕍 *בקשת הצטרפות – ${e.name||''}*\n📍 ${e.address||''}${e.nh&&e.nh!=='__other'?' ('+e.nh+')':''}${e.nusach?'\n📖 נוסח: '+e.nusach:''}\n👤 ${G.map(g=>(g.name||'')+' '+(g.phone||'')).join(' · ')}\n\n🕰️ *תפילות:*\n`+(e.prayers||[]).map(p=>'• '+(p.t||'')+' '+(String(p.tm||'').startsWith('@')?relLabel(p.tm,p.d,p._cm):(p.tm||p.n||''))+(p.d?' ('+({wk:'חול',wk6:'א׳-ו׳',fri:'שישי',sat:'שבת',mz:'מוצ״ש'}[p.d]||p.d)+')':'')).join('\n')+((e.events||[]).length?`\n\n📚 *שיעורים:*\n`+(e.events||[]).map(x=>'• '+(x.title||x.t||'')+' '+(x.tm||'')).join('\n'):'')}
 function reqFallback(why){try{U.reqDraft=JSON.parse(JSON.stringify(ED));saveU()}catch(e){}
   modal(`<div style="text-align:center;font-size:2.4rem">📤</div><p style="text-align:center"><b>לא הצלחנו לשלוח מהאפליקציה</b><br><span class="muted">${esc(why||'')}</span></p>
   <p style="text-align:center">אל דאגה – הפרטים שמילאתם לא הלכו לאיבוד. לחצו כאן והם יישלחו למנהל <b>במלואם</b> דרך מערכת ההודעות, והוא יוסיף את בית הכנסת:</p>
@@ -4613,7 +4616,7 @@ function prShul(sid,base){
   const sortT=a=>a.sort((x,y)=>(rt(x)?toMin(rt(x)):9999)-(rt(y)?toMin(rt(y)):9999));
   const pr=grp(s.prayers||[]),ev=grp(s.events||[]);const gs=gabbaimOf(s).filter(g=>g.pub!==false&&(g.name||g.phone));
   return prHead(s.name,`📍 ${esc(s.address||'')}${s.nusach?' · נוסח '+esc(s.nusach):''}<br>${prRange(base,end)}`)+
-  `<div class="cols"><section><h2>🕰️ זמני תפילות</h2>${pr.map(([d,a])=>`<h3>${DAYSETS[d]?.l||d}</h3><table>${sortT(a).map(p=>p.t==='זמן'?`<tr class="z"><td class="tm">${rt(p)}</td><td colspan="2">${esc(p.n)}</td></tr>`:`<tr><td class="tm">${rt(p)}</td><td><b>${esc(p.t)}</b></td><td class="n">${esc(p.n||'')}${isRel(p.tm)?` <i>(${relLabel(p.tm)})</i>`:''}</td></tr>`).join('')}</table>`).join('')||'<p>לא הוזנו זמנים</p>'}</section>
+  `<div class="cols"><section><h2>🕰️ זמני תפילות</h2>${pr.map(([d,a])=>`<h3>${DAYSETS[d]?.l||d}</h3><table>${sortT(a).map(p=>p.t==='זמן'?`<tr class="z"><td class="tm">${rt(p)}</td><td colspan="2">${esc(p.n)}</td></tr>`:`<tr><td class="tm">${rt(p)}</td><td><b>${esc(p.t)}</b></td><td class="n">${esc(p.n||'')}${isRel(p.tm)?` <i>(${relLabel(p.tm,'',p._cm)})</i>`:''}</td></tr>`).join('')}</table>`).join('')||'<p>לא הוזנו זמנים</p>'}</section>
   <section>${ev.length?`<h2>📚 שיעורים ופעילויות</h2>${ev.map(([d,a])=>`<h3>${DAYSETS[d]?.l||d}</h3><table>${sortT(a).map(e=>`<tr><td class="tm">${rt(e)||'—'}</td><td><b>${esc(e.title)}</b>${e.who?`<div class="n">${esc(e.who)}</div>`:''}</td><td class="n">${e.end?'עד '+esc(e.end)+' · ':''}${esc(e.n||'')}</td></tr>`).join('')}</table>`).join('')}`:''}
   ${s.notes?`<h2>ℹ️ הודעות</h2><div class="notes">${fmtTxt(s.notes)}</div>`:''}
   ${gs.length?`<h2>👤 גבאים</h2><table>${gs.map(g=>`<tr><td><b>${esc(g.name||'גבאי')}</b></td><td dir="ltr" style="text-align:right">${esc(g.phone||'')}</td></tr>`).join('')}</table>`:''}</section></div>`+prFoot();
