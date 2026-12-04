@@ -69,6 +69,7 @@ h3{font-size:1.05rem;margin:0 0 8px;font-weight:700}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:.92rem}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sb-hero .chips.cmin .chip:not(.on){color:#1f2a44}.sb-hero .chips.cmin .muted{color:inherit;opacity:.85}
 body.dark .chip.on{color:#10161d}
 .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
@@ -615,6 +616,7 @@ let U=(()=>{try{return JSON.parse(localStorage.getItem(UKEY))}catch(e){return nu
 U.notes=U.notes||[];if(!U.dev){U.dev=uid()+uid();localStorage.setItem(UKEY,JSON.stringify(U))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ הזיכרון במכשיר מלא – נסו למחוק תמונות')}}
 function saveU(){localStorage.setItem(UKEY,JSON.stringify(U))}
+/* ברירת המחדל להדלקת נרות: לנוהגים 20 דק׳ (איפוס חד-פעמי) */if(!U.cm20){U.cmin=20;U.cm20=1;saveU()}
 let ROLE=null; // {type:'admin'} | {type:'gabbai',sid}
 /* 👁️ מעבר בין תצוגת ניהול לתצוגה רגילה – בלי להתנתק */
 let REAL_ROLE=null;const VIEWAS='ash_viewas';
@@ -1048,7 +1050,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v181';
+const APP_V='ashreichem-v182';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -2405,8 +2407,8 @@ const hm=d=>d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).pa
 const addM=(d,m)=>d?new Date(d.getTime()+m*6e4):null;
 const CMIN=()=>U&&U.cmin===40?40:20;
 /* הדלקת נרות – לנוהגים 40 דק׳ ולנוהגים 20 דק׳ */
-const CB=z=>z&&z.candle40?hm(z.candle40)+' / '+hm(z.candle20):'';const CBL='לנוהגים 40 / 20 דק׳ לפני השקיעה';
-function cminChips(){return `<div class="chips cmin" style="margin-top:8px"><span class="muted" style="align-self:center">הדלקת נרות:</span><button class="chip ${CMIN()===20?'on':''}" onclick="setCmin(20)">20 דק׳ לפני השקיעה</button><button class="chip ${CMIN()===40?'on':''}" onclick="setCmin(40)">40 דק׳ לפני השקיעה</button></div>`}
+const COTH=()=>CMIN()===40?20:40;const CB=z=>z&&z.candle40?hm(z['candle'+CMIN()])+' / '+hm(z['candle'+COTH()]):'';
+function cminChips(){return `<div class="chips cmin" style="margin-top:8px"><span class="muted" style="align-self:center">הדלקת נרות:</span><button class="chip ${CMIN()===20?'on':''}" onclick="setCmin(20)">לנוהגים 20 דק׳</button><button class="chip ${CMIN()===40?'on':''}" onclick="setCmin(40)">לנוהגים 40 דק׳</button></div>`}
 function setCmin(m){U.cmin=m;saveU();const y=window.scrollY;render();window.scrollTo(0,y);toast('🕯️ הדלקת נרות: '+m+' דקות לפני השקיעה');try{remSync()}catch(e){}}
 function zmanim(dt,loc,fix){
   const{lat,lng}=loc||LOC();const z={};
@@ -2444,7 +2446,7 @@ function zmanimV(){
   const all=SEC.flatMap(s=>s[2]);let next=null;if(isToday)next=all.find(x=>x[1]&&x[1]>nowD);
   const hol=holidaysOn(dt),hil=hillulotOn(dt),om=omerOn(dt);
   const special=[];
-  if(w===5)special.push([ic('candle','md'),'הדלקת נרות',CB(z),'לנוהגים 40 דק׳ / לנוהגים 20 דק׳ לפני השקיעה']);
+  if(w===5)special.push([ic('candle','md'),'הדלקת נרות',CB(z),'לנוהגים '+CMIN()+' דק׳ / לנוהגים '+COTH()+' דק׳ לפני השקיעה']);
   if(w===6)special.push([ic('havdala','md'),'צאת השבת',hm(z.tzeit),'רבנו תם '+hm(z.rt)]);
   if(om)special.push([ic('omer','md'),'ספירת העומר הלילה',heDay(om),omerText(om)]);
   const stepBtn=n=>`ST.zd=iso(addDays(${ST.zd?`fromIso('${ST.zd}')`:'new Date()'},${n}));render()`;
@@ -2540,7 +2542,7 @@ function shabTopLine(){const sat=shabWindow();if(!sat)return'';const f=addDays(s
 function chagTopLine(){const c=chagItems(new Date(),2)[0];if(!c)return'';return c.em+' '+c.h.join(' · ')+(c.rows.length?' · '+c.rows.map(r=>r[0].replace(/^\S+ /,'')+' '+r[1]).join(' · '):'')}
 function shabBanner(){const sat=shabWindow(),ch=chagItems(new Date(),2);if(!sat&&!ch.length)return'';
   let h='';if(sat){const f=addDays(sat,-1),zf=zmanim(f),zs=zmanim(sat),n=new Date();const inS=n>=zf.candle40&&n<zs.tzeit;const nm=shabNames(sat);
-    h+=`<button class="shb" onclick="go('shabbat')"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>${inS?'שבת שלום! ':''}שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}<span>הדלקת נרות <b>${CB(zf)}</b> · צאת השבת <b>${hm(zs.tzeit)}</b></span><small>${inS?diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf.candle40?diffTxt(Math.round((zf.candle40-n)/6e4))+' לכניסת השבת':''} · לכל זמני השבת ‹</small></div></button>`}
+    h+=`<button class="shb" onclick="go('shabbat')"><div class="shb-ic">${ic('shab2')}</div><div class="shb-x"><b>${inS?'שבת שלום! ':''}שבת ${esc(parTitle(sat))}</b>${nm.length?`<span class="shb-tg">${esc(nm.join(' · '))}</span>`:''}<span>הדלקת נרות <b>${CB(zf)}</b> · צאת השבת <b>${hm(zs.tzeit)}</b></span><small>${inS?diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf['candle'+CMIN()]?diffTxt(Math.round((zf['candle'+CMIN()]-n)/6e4))+' לכניסת השבת':''} · לכל זמני השבת ‹</small></div></button>`}
   ch.forEach(c=>{const cn=/חנוכה/.test(c.h.join(' '));h+=`<button class="shb chg" onclick="go('${cn?'kun':'shabbat'}')"><div class="shb-ic">${ic(chagIc(c.h))}</div><div class="shb-x"><b>${esc(c.h.join(' · '))}</b><span>${iso(c.x)===iso(new Date())?'היום':'מחר'} · ${hebDate(c.x,1)}</span>${c.rows.map(r=>`<span>${esc(r[0])} <b>${esc(r[1])}</b></span>`).join('')}${cn?'<small>📖 לחצו לסדר ההדלקה והברכות ‹</small>':''}</div></button>`});
   return h}
 /* ===== 🕯️ מסך שבת וחגים ===== */
@@ -2548,7 +2550,7 @@ function shabbatV(){
   const sat=ST.sat?fromIso(ST.sat):nextSat(new Date());const f=addDays(sat,-1),zf=zmanim(f),zs=zmanim(sat),n=new Date();
   const inS=n>=zf.candle40&&n<zs.tzeit,nm=shabNames(sat),par=parTitle(sat);const mv=MOLAD().find(e=>{const q=mevOf(e);return q&&iso(q)===iso(sat)});
   const step=k=>`ST.sat=iso(addDays(fromIso('${iso(sat)}'),${k}));render()`;
-  const cd=iso(sat)===iso(nextSat(n))?(inS?'⏳ '+diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf.candle40?'⏳ '+diffTxt(Math.round((zf.candle40-n)/6e4))+' לכניסת השבת':''):'';
+  const cd=iso(sat)===iso(nextSat(n))?(inS?'⏳ '+diffTxt(Math.round((zs.tzeit-n)/6e4))+' לצאת השבת':n<zf['candle'+CMIN()]?'⏳ '+diffTxt(Math.round((zf['candle'+CMIN()]-n)/6e4))+' לכניסת השבת':''):'';
   const tile=(k,t,v,s)=>`<div class="sb-t">${ic(k,'tl')}<small>${t}</small><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
   const cities=CITIES.map(([c,la,lo,el])=>{const a=zmanim(f,{lat:la,lng:lo,elev:el}),b=zmanim(sat,{lat:la,lng:lo,elev:el});return `<tr><td>${c}</td><td>${hm(a.candle20)}</td><td>${hm(a.candle40)}</td><td>${hm(b.tzeit)}</td><td>${hm(b.rt)}</td></tr>`}).join('');
   // תפילות בבתי הכנסת
@@ -2561,7 +2563,7 @@ function shabbatV(){
     <div class="zm-h2">${hebDate(sat)} · ${gStr(sat)}</div></div><button class="zm-nav" aria-label="שבת הבאה" onclick="${step(7)}">‹</button></div>
     ${nm.length?`<div class="zm-tags">${nm.map(x=>`<span>✨ ${esc(x)}</span>`).join('')}</div>`:''}
     ${cd?`<div class="sb-cd">${cd}</div>`:''}
-    <div class="sb-tiles">${tile('candle','הדלקת נרות',hm(zf.candle40),'לנוהגים 40 דק׳ · לנוהגים 20 דק׳: '+hm(zf.candle20))}${tile('sunset','שקיעה ביום שישי',hm(zf.set),'')}${tile('havdala','צאת השבת',hm(zs.tzeit),'')}${tile('stars','רבנו תם',hm(zs.rt),'')}</div>${cminChips()}${luachChips()}
+    <div class="sb-tiles">${tile('candle','הדלקת נרות',hm(zf['candle'+CMIN()]),'לנוהגים '+CMIN()+' דק׳ · לנוהגים '+COTH()+' דק׳: '+hm(zf['candle'+COTH()]))}${tile('sunset','שקיעה ביום שישי',hm(zf.set),'')}${tile('havdala','צאת השבת',hm(zs.tzeit),'')}${tile('stars','רבנו תם',hm(zs.rt),'')}</div>${cminChips()}${luachChips()}
     <div class="zm-loc">📍 ${esc(LOC().name)}${ST.sat?` · <button class="zm-lnk" onclick="ST.sat='';render()">חזרה לשבת הקרובה</button>`:''}</div>
   </div>
   <button class="shb chg" style="background:linear-gradient(135deg,#1f5a3d,#3d8a5c)" onclick="bulletin('${iso(sat)}')"><div class="shb-ic">${ic('alon')}</div><div class="shb-x"><b>🗞️ עלון מידע לשבת</b><span>בוחרים מה להכניס – תפילות, שיעורים, ילדים, בתי כנסת – ומשתפים או מדפיסים ‹</span></div></button>
@@ -2604,7 +2606,7 @@ function nearSay(t){const now=new Date(),nm=nowMin();let day=now.getDay(),when='
   const a=l.slice(0,3).map(p=>`${p.t} ב${p.s.name}, בשעה ${p.tm}`);const df=when==='היום'?toMin(l[0].tm)-nm:null;const dT=n=>diffTxt(n).replace(/^בעוד /,'');
   return `${t?t+' הקרובה':'המניין הקרוב'} ${when}: ${a[0]}${df!==null?', בעוד '+dT(df):''}.${a.length>1?' אחר כך: '+a.slice(1).join('. ')+'.':''}`}
 function zmSay(dt){dt=dt||new Date();const z=zmanim(dt);return `זמני היום. עלות השחר ${hm(z.alot)}. הנץ החמה ${hm(z.rise)}. סוף זמן ק״ש לפי מג״א ${hm(z.shmaM)}, ולפי הגר״א ${hm(z.shmaG)}. סוף זמן תפילה ${hm(z.tfG)}. חצות ${hm(z.chatzot)}. מנחה גדולה ${hm(z.mg)}. פלג המנחה ${hm(z.plag)}. שקיעה ${hm(z.set)}. צאת הכוכבים ${hm(z.tzeit)}.`}
-function shabSay(sat){sat=sat||nextSat(new Date());const f=addDays(sat,-1),zf=zmanim(f),zs=zmanim(sat);const nm=shabNames(sat);return `שבת ${parTitle(sat)}${nm.length?', '+nm.join(', '):''}. הדלקת נרות ביום שישי: לנוהגים ארבעים דקות ${hm(zf.candle40)}, ולנוהגים עשרים דקות ${hm(zf.candle20)}. צאת השבת ${hm(zs.tzeit)}. לפי רבנו תם ${hm(zs.rt)}. שבת שלום!`}
+function shabSay(sat){sat=sat||nextSat(new Date());const f=addDays(sat,-1),zf=zmanim(f),zs=zmanim(sat);const nm=shabNames(sat);return `שבת ${parTitle(sat)}${nm.length?', '+nm.join(', '):''}. הדלקת נרות ביום שישי: ${CMIN()===40?'לנוהגים ארבעים דקות '+hm(zf.candle40)+', ולנוהגים עשרים דקות '+hm(zf.candle20):'לנוהגים עשרים דקות '+hm(zf.candle20)+', ולנוהגים ארבעים דקות '+hm(zf.candle40)}. צאת השבת ${hm(zs.tzeit)}. לפי רבנו תם ${hm(zs.rt)}. שבת שלום!`}
 function shulSay(id){const s=shul(id);if(!s)return'';const d=new Date().getDay(),L=collect('prayers',d,p=>p.tm,new Date()).filter(p=>p.s.id===id);return `${s.name}${s.address?', '+s.address:''}. ${L.length?'תפילות היום: '+L.map(p=>`${p.t} ב${p.tm}`).join('. ')+'.':'אין תפילות רשומות להיום.'}`}
 const VQ=['מתי מנחה?','מתי ערבית?','מתי שחרית?','מתי נכנסת שבת?','מתי השקיעה?','מה פרשת השבוע?','מתי החג הבא?'];
 let _rec=null;
@@ -2838,7 +2840,7 @@ function drawBul(){const cv=$('#shCv');if(!cv)return;const d=bulData(BUL.sat),T=
   const bx=[[ 'candle','הדלקת נרות',hm(d.zf.candle)],['havdala','צאת השבת',hm(d.zs.tzeit)],['stars','רבנו תם',hm(d.zs.rt)]],bw=290,gap=30,bx0=(W-3*bw-2*gap)/2;
   if(d.o.times){bx.forEach(([k,t,v],i)=>{const X=W-bx0-bw-(i*(bw+gap));x.fillStyle=T.band;x.beginPath();x.roundRect?x.roundRect(X,y,bw,200,24):x.rect(X,y,bw,200);x.fill();x.strokeStyle=T.ac;x.globalAlpha=.5;x.lineWidth=2;x.stroke();x.globalAlpha=1;
     im(k,X+bw/2,y+52,70);x.fillStyle=T.sub;x.font=`700 28px ${SAN}`;x.fillText(t,X+bw/2,y+118);x.fillStyle=T.ink;x.font=`800 58px ${SAN}`;x.fillText(v,X+bw/2,y+180)});
-  y+=200;x.fillStyle=T.sub;x.font=`500 22px ${SAN}`;x.fillText('📍 '+LOC().name+' · הדלקת נרות לנוהגים 40 דק׳ לפני השקיעה',W/2,y+36);y+=80}else y+=30;
+  y+=200;x.fillStyle=T.sub;x.font=`500 22px ${SAN}`;x.fillText('📍 '+LOC().name+' · הדלקת נרות לנוהגים '+CMIN()+' דק׳ לפני השקיעה',W/2,y+36);y+=80}else y+=30;
   const secT=d.o.pray&&d.o.ev?'תפילות ופעילויות בבתי הכנסת':d.o.pray?'תפילות השבת בבתי הכנסת':d.o.ev?(d.o.cats.length===1?(d.o.cats[0]==='ילדים'?'פעילויות לילדים':d.o.cats[0]):'שיעורים ופעילויות בשבת'):'';
   // בתי הכנסת
   const orn=yy=>{x.strokeStyle=T.ac;x.lineWidth=2;x.beginPath();x.moveTo(W/2-300,yy);x.lineTo(W/2-150,yy);x.moveTo(W/2+150,yy);x.lineTo(W/2+300,yy);x.stroke()};
@@ -2876,7 +2878,7 @@ function prShow(body,o){o=o||{};const land=!!o.land,W=land?1123:794;
   f.onload=()=>{fit();try{const h=f.contentDocument.body.scrollHeight;if(!land&&h>1123){f.style.height=h+'px';$('#prWrap').style.height=h*($('#prWrap').clientWidth/W)+'px'}}catch(e){}}}
 const PR_BUL=`.blk{break-inside:avoid;margin-bottom:6px}.blk table td{padding:3px 6px}.blk td.k{font-weight:800;color:#8a6a10;white-space:nowrap;width:1%}.zrow b{display:block;font-size:17pt;font-variant-numeric:tabular-nums}`;
 const PR_BW=`body{color:#000}header{background:none!important;color:#000;border:2px solid #000}header h1,.brand{color:#000!important}header .sub{opacity:1}h2{color:#000;border-color:#000}h3,.blk td.k,.n i,tr.z td{color:#000!important}th{background:#fff!important;color:#000!important;border-bottom:2px solid #000}tr:nth-child(even) td{background:none!important}td{border-color:#999}.tm{color:#000}.zrow span{background:none;border:1.5px solid #000}.zrow small,.n,footer{color:#333}.notes{background:none;border:1px dashed #000}.blessing{color:#000}footer{border-color:#000}`;
-function bulTxt(){const d=bulData(BUL.sat);const t=`🗞️ *עלון מידע לשבת – שבת ${d.par}*${d.nm.length?'\n✦ '+d.nm.join(' · '):''}\n${hebDate(d.sat)}\n\n`+(d.o.times?`🕯️ הדלקת נרות: *${hm(d.zf.candle40)}* (לנוהגים 40 דק׳) · *${hm(d.zf.candle20)}* (לנוהגים 20 דק׳)\n✨ צאת השבת: *${hm(d.zs.tzeit)}*\n🌌 רבנו תם: *${hm(d.zs.rt)}*\n\n`:'')+
+function bulTxt(){const d=bulData(BUL.sat);const t=`🗞️ *עלון מידע לשבת – שבת ${d.par}*${d.nm.length?'\n✦ '+d.nm.join(' · '):''}\n${hebDate(d.sat)}\n\n`+(d.o.times?`🕯️ הדלקת נרות: *${hm(d.zf['candle'+CMIN()])}* (לנוהגים ${CMIN()} דק׳) · *${hm(d.zf['candle'+COTH()])}* (לנוהגים ${COTH()} דק׳)\n✨ צאת השבת: *${hm(d.zs.tzeit)}*\n🌌 רבנו תם: *${hm(d.zs.rt)}*\n\n`:'')+
   d.sh.map(s=>`🕍 *${s.n}*\n`+s.L.map(([k,v])=>k?`*${k}:* ${v}`:`   ${v}`).join('\n')).join('\n\n')+(d.mv?`\n\n🌙 שבת מברכים חודש ${d.mv.m}`:'')+`\n\nשבת שלום ומבורך!\n📲 ${APP_URL}`;
   if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t))}
 /* ===== ⏰ תזכורות: התראה מקומית + תזמון דרך הממסר (מגיע גם כשהאפליקציה סגורה) ===== */
