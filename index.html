@@ -829,7 +829,7 @@ setTimeout(()=>wxLoad(),1500);setInterval(()=>{Date.now()-((WX.d||{}).at||0)>36e
 document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wxLoad());
 /* ===== 🎨 סמלים מעוצבים – במקום סמלי המקלדת: תמונות תלת-ממד (Microsoft Fluent Emoji, רישיון MIT) בכותרות, תפריטים, כפתורים וכרטיסים ===== */
 const EMI=new Set('1f305 1f307 1f30c 1f311 1f314 1f319 1f31f 1f331 1f333 1f338 1f33e 1f33f 1f34e 1f34f 1f377 1f37c 1f37d 1f381 1f389 1f393 1f399 1f3a4 1f3a5 1f3a8 1f3ad 1f3af 1f3b6 1f3c6 1f3d8 1f3d9 1f3db 1f3e0 1f41e 1f440 1f441 1f446 1f447 1f44b 1f44d 1f457 1f464 1f465 1f469 1f48c 1f48e 1f499 1f49d 1f4a1 1f4a7 1f4aa 1f4ac 1f4b0 1f4b3 1f4bb 1f4be 1f4c4 1f4c5 1f4c8 1f4ca 1f4cb 1f4cc 1f4cd 1f4ce 1f4d6 1f4d8 1f4da 1f4dc 1f4dd 1f4de 1f4e2 1f4e3 1f4e4 1f4e5 1f4e6 1f4e8 1f4ec 1f4ed 1f4ee 1f4f0 1f4f1 1f4f2 1f4f3 1f4f5 1f4f7 1f4f8 1f4fa 1f501 1f504 1f50a 1f50d 1f50e 1f511 1f512 1f514 1f515 1f517 1f522 1f525 1f534 1f535 1f54a 1f54d 1f54e 1f56f 1f570 1f5a8 1f5bc 1f5c2 1f5d1 1f5d3 1f5de 1f5e3 1f5fa 1f60a 1f642 1f64b 1f64c 1f64f 1f680 1f697 1f6a7 1f6aa 1f6ab 1f6b6 1f6e0 1f6e1 1f7e2 1f916 1f91d 1f932 1f956 1f9cd 1f9d2 1f9d4 1f9ea 1f9ed 1f9f0 1f9f9 1fa7a 1fa91 2139 2195 21a9 23e9 23ed 23f0 23f1 23f3 23f8 23f9 25aa 25b6 2600 2601 260e 267b 267f 2696 2699 26a0 26a1 26d4 2705 2709 270b 270d 270f 2714 2721 2728 274c 2753 2764 2795 2b06 2b07 2b50 a9'.split(' '));
-const EMX={"1f54d":"k-shul","1f56f":"k-candle","1f514":"bell","1f4e2":"speaker","1f4e3":"speaker","1f64f":"k-fast","1f511":"key","1f4cc":"pin","1f4cd":"pin","1f4d6":"book","1f4d8":"book","1f4da":"books","270f":"quill","270d":"quill","1f570":"k-clock","23f0":"alarm","23f3":"hourglass","23f1":"hourglass","1f4a1":"bulb","1f4dc":"scroll","1f4c5":"calendar","1f5d3":"calendar","1f54e":"k-chanuka","1f5a8":"printer","2699":"gear","1f381":"gift","1f9ed":"compass","1f3e0":"house","1f6aa":"door","1f697":"car","1f50d":"search","1f50e":"search","1f4ca":"chart","1f4c8":"chart","1f3af":"target","1f319":"moon","1f305":"sunrise","1f54a":"dove","2696":"scales","1f377":"kiddush","1f33e":"wheat","1f3a4":"k-mic","1f399":"k-mic","1f50a":"k-speaker","1f4f1":"phone","1f4f2":"phhome","1f4ac":"bubble","1f4dd":"notes","1f4cb":"notes","1f64b":"k-mny","1f525":"k-tikkun","2753":"question","2721":"k-magen","1f465":"k-youth","1f9d2":"k-kids","1f49d":"tzedaka","1f4b0":"tzedaka","1f4f0":"k-alon","1f5de":"k-alon","1f5bc":"frame","1f3a8":"frame","1f956":"challah","1f37d":"k-challah","1f3b6":"note","2b50":"g-star","1f91d":"g-gmach","1f4a7":"g-drop","267f":"g-access","1f6e1":"g-shield","1f4ee":"g-mailbox","1f4e8":"g-envelope","1f4e4":"g-envelope","1f4e5":"g-envelope","2709":"g-envelope","1f48c":"g-envelope","1f512":"g-lock","1f5d1":"g-trash","1f464":"g-user","1f389":"g-party","1f504":"g-refresh","1f501":"g-refresh","1f534":"g-live","1f4fa":"g-tv","1f5fa":"g-map","26a1":"g-bolt","1f441":"g-eye","1f440":"g-eye","1f4de":"g-phonecall","260e":"g-phonecall","1f4b3":"g-card","2728":"g-sparkles","1f44d":"g-thumbs","1f446":"g-tap","1f6b6":"g-walk","26a0":"g-warn","1f515":"g-belloff","1f4f7":"g-camera","1f4f8":"g-camera","1f517":"g-link","1f4e6":"g-archive","1fa7a":"g-steth","1f4be":"g-save","1f9ea":"g-test","2705":"g-check"}; // סמלים מעוצבים מהמאגר שלנו (זהב-כחול / קהילה) – לפני Fluent
+const EMX={"1f54d":"k-shul","1f56f":"k-candle","1f514":"bell","1f4e2":"speaker","1f4e3":"speaker","1f64f":"k-fast","1f511":"key","1f4cc":"pin","1f4cd":"pin","1f4d6":"book","1f4d8":"book","1f4da":"books","270f":"quill","270d":"quill","1f570":"k-clock","23f0":"alarm","23f3":"hourglass","23f1":"hourglass","1f4a1":"bulb","1f4dc":"scroll","1f4c5":"calendar","1f5d3":"calendar","1f54e":"k-chanuka","1f5a8":"printer","2699":"gear","1f381":"gift","1f9ed":"compass","1f3e0":"house","1f6aa":"door","1f697":"car","1f50d":"search","1f50e":"search","1f4ca":"chart","1f4c8":"chart","1f3af":"target","1f319":"moon","1f305":"sunrise","1f54a":"dove","2696":"scales","1f377":"kiddush","1f33e":"wheat","1f3a4":"k-mic","1f399":"k-mic","1f50a":"k-speaker","1f4f1":"phone","1f4f2":"phhome","1f4ac":"bubble","1f4dd":"notes","1f4cb":"notes","1f64b":"k-mny","1f525":"k-tikkun","2753":"question","2721":"k-magen","1f465":"k-youth","1f9d2":"k-kids","1f49d":"tzedaka","1f4b0":"tzedaka","1f4f0":"k-alon","1f5de":"megillah","1f5bc":"frame","1f3a8":"frame","1f956":"challah","1f37d":"k-challah","1f3b6":"note","2b50":"g-star","1f91d":"g-gmach","1f4a7":"g-drop","267f":"g-access","1f6e1":"g-shield","1f4ee":"g-mailbox","1f4e8":"g-envelope","1f4e4":"k-share","1f4e5":"g-envelope","2709":"g-envelope","1f48c":"g-envelope","1f512":"g-lock","1f5d1":"g-trash","1f464":"g-user","1f389":"g-party","1f504":"g-refresh","1f501":"g-refresh","1f534":"g-live","1f4fa":"g-tv","1f5fa":"g-map","26a1":"g-bolt","1f441":"g-eye","1f440":"g-eye","1f4de":"g-phonecall","260e":"g-phonecall","1f4b3":"g-card","2728":"g-sparkles","1f44d":"g-thumbs","1f446":"g-tap","1f6b6":"g-walk","26a0":"g-warn","1f515":"g-belloff","1f4f7":"g-camera","1f4f8":"g-camera","1f517":"g-link","1f4e6":"g-archive","1fa7a":"g-steth","1f4be":"g-save","1f9ea":"g-test","2705":"g-check","2600":"k-sunset","1f9e9":"widget","1f916":"phone"}; // סמלים מעוצבים מהמאגר שלנו (זהב-כחול / קהילה) – לפני Fluent
 const EMI_SEL='.em,.muted,p,button,label,a,.fbtn,span[style*="font-size"],div[style*="font-size:2"],div[style*="font-size:3"],h1,h2,h3,h4,.btn,.chip,summary,.lbl,.shb,.tile,.gd-big,.mtitle,.modal-h,.row .main>b';
 const EMI_RE=/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 function emiKey(e){return [...e.replace(/\uFE0F/g,'')].map(c=>c.codePointAt(0).toString(16)).join('-')}
@@ -1105,7 +1105,7 @@ const FEATS=[
  {k:'live',em:'🔴',t:'הקהילה החיה',d:'מתפללים מדווחים מהמניין <b>בזמן אמת</b> – "התחילו", "בעמידה", "חסרים למניין" – ואפשר לשאול "התחילו כבר?" ולקבל תשובה מהשטח. כמו וייז, רק למניינים 🙂',h:'מצטרפים פעם אחת (עוד ← 🔴 הקהילה החיה). בבית תופיע רשימת המניינים הקרובים עם כפתורי דיווח ושאלה. מי שלא מצטרף – לא רואה את זה בכלל.',b:'🔴 להצטרפות',a:"liveIntro()",on:()=>!LIVE_ON()},
  {k:'find',em:'🕰️',t:'חיפוש מניינים',d:'רוצים לדעת איפה יש מנחה ב-13:30? בוחרים <b>טווח שעות, נוסח ומרחק</b> – ורואים את המניין הכי קרוב.',h:'בעיגול "מניינים" למעלה. אפשר לסמן 👍 ליד זמן נכון – זה עוזר לכולם.',b:'🕰️ לחיפוש מניינים',a:"go('find')"},
  {k:'mny',em:'🙋',t:'מארגנים מניין',d:'חסר מניין בשעה מיוחדת (אזכרה, בית אבל, מנחה בעבודה)? פותחים קריאה – והשכנים מקבלים הודעה ומצטרפים.',h:'עוד ← 🙋 מארגנים מניין.',b:'🙋 לפתיחת מניין',a:"go('mny')"},
- {k:'invite',em:'📣',t:'הציבור מוזמן',d:'שיעור לחנוכת בית, שמחה, אזכרה שצריך להשלים בה עניין, סעודת מצווה או בקשת עזרה – <b>מזמינים את כל השכונה</b>, והשכנים לוחצים "אני מגיע".',h:'במסך הבית ← 📣 הציבור מוזמן.',b:'📣 להזמנה',a:"go('invite')"},
+ {k:'invite',em:'🎉',t:'הציבור מוזמן',d:'שיעור לחנוכת בית, שמחה, אזכרה שצריך להשלים בה עניין, סעודת מצווה או בקשת עזרה – <b>מזמינים את כל השכונה</b>, והשכנים לוחצים "אני מגיע".',h:'במסך הבית ← 📣 הציבור מוזמן.',b:'📣 להזמנה',a:"go('invite')"},
  {k:'zrem',em:'⏰',t:'תזכורות זמנים',d:'תזכורת לסוף זמן קריאת שמע, שקיעה, הדלקת נרות, ספירת העומר ונרות חנוכה – <b>עם צליל, רטט או רק הודעה</b>.',h:'בזמני היום ← 🔔 תזכורות זמנים. בוחרים מה ומתי.',b:'⏰ לתזכורות',a:"go('zrem')"},
  {k:'th2',em:'📖',t:'תהילים מחולק',d:'כל אחד לוקח פרק – וביחד מסיימים <b>ספר תהילים שלם</b>. אפשר לפתוח ספר לרפואה/להצלחה ולשתף קישור בוואטסאפ.',h:'עוד ← 📖 תהילים מחולק ← "תנו לי פרק פנוי".',b:'📖 לקחת פרק',a:"go('th2')"},
  {k:'wsum',em:'🗓️',t:'לוח השיעורים השבועי',d:'כל השיעורים והאירועים בשכונה לשבוע הקרוב – במקום אחד, עם <b>שיתוף והדפסה</b>. מתפרסם בכל מוצאי שבת.',h:'עוד ← 🗓️ לוח השיעורים השבועי.',b:'🗓️ ללוח השבועי',a:"go('wsum')"},
@@ -1850,9 +1850,9 @@ function limShare(){const d=limDate();const L=(U.lim||LIM_DEF).concat(LIM.flatMa
 function more(){
   const it=(em,t,act,sub='')=>`<div class="row" role="button" tabindex="0" onclick="${act}"><span class="em">${em}</span><div class="main">${t}${sub?`<div class="muted" style="font-weight:400">${sub}</div>`:''}</div><span>‹</span></div>`;
   return `<h2>☰ עוד</h2>${shareAppCard()}<div class="card menu">
-  ${it('📘','מה יש באפליקציה?',"go('guide')",'מדריך קצר + המדריך המלא עם צילומי מסך ו-PDF')}
+  ${it('❓','מה יש באפליקציה?',"go('guide')",'מדריך קצר + המדריך המלא עם צילומי מסך ו-PDF')}
   ${it('🔄','עדכון גרסה',"appUpdate()",'בודק ומתקין את הגרסה הכי חדשה · גרסה '+APP_V.replace(/\D+/,''))}
-  ${it('📣','הציבור מוזמן',"go('invite')",'שיעור, שמחה, אזכרה, סעודת מצווה, עזרה')}
+  ${it('🎉','הציבור מוזמן',"go('invite')",'שיעור, שמחה, אזכרה, סעודת מצווה, עזרה')}
   ${it(ic('shiur','md'),'שיעורים ופעילויות',"go('acts')",'לפי קטגוריה ויום')}
   ${it('🗓️','לוח השיעורים השבועי',"go('wsum')",'כל השיעורים והאירועים בשבוע · שיתוף והדפסה')}
   ${it('🤝','גמ"חים בשכונה',"go('gmach')",'השאלת ציוד, תינוקות, אירועים, רפואה ועוד · אפשר להוסיף')}
@@ -1861,11 +1861,11 @@ function more(){
   ${it(ic('shab2','md'),'שבת וחגים',"go('shabbat')",'פרשת השבוע · כניסה ויציאה · תפילות השבת · חגים')}
   ${it('📚','הלימוד היומי',"go('limud')",'דף יומי · משנה יומית · רמב״ם · נ״ך · חפץ חיים ועוד')}
   ${it('☀️','זמני היום',"go('zmanim')",'הנץ, סוף זמן ק״ש, שקיעה ועוד')}
-  ${it('📅','לוח הזמנים שלי',"luachPick()",'שקיעה וצאת הכוכבים לפי: '+luachName())}
+  ${it('🌅','לוח הזמנים שלי',"luachPick()",'שקיעה וצאת הכוכבים לפי: '+luachName())}
   ${it(ic('mic','md'),'שאלה בקול',"askVoice()",'"מתי מנחה?" · "מתי נכנסת שבת?" – והאפליקציה עונה')}
   ${it(ic('mny','md'),'מארגנים מניין',"go('mny')",'מניין ספונטני – פותחים קריאה ומצטרפים')}
   ${it(ic('tehillim','md'),'תהילים מחולק',"go('th2')",'כל אחד פרק – ביחד מסיימים ספר')}
-  ${it('📜','תהילים יומי',"go('thyomi')",'החלק של היום לפי ימי החודש')}
+  ${it('📖','תהילים יומי',"go('thyomi')",'החלק של היום לפי ימי החודש')}
   ${it('🕯️','ממיר תאריכים ויארצייט',"go('conv')",'מועזי לעברי · מתי היארצייט')}
   </div><div class="card menu">
   ${it(ic('yahrzeit','md'),'הילולות צדיקים',"go('hill')",'היום והקרובות')}
@@ -1873,17 +1873,17 @@ function more(){
     ${it('📌','לוח מודעות ופרסום',"go('board')",launchOn()?'📢 מבצע השקה: מודעה ליום אחד חינם!':'מודעות קהילה · בקשת פרסום')}
   ${it('🕍','גבאי? הצטרפו לאפליקציה',"go('gab')",'שליחת פרטי בית הכנסת וקבלת קוד גבאי')}
   ${it(ic('alon','md'),'עלון מידע לשבת',"bulletin()",'בונים עלון אישי – תפילות, שיעורים, ילדים – לשיתוף והדפסה')}
-  ${it(ic('alon','md'),'עלונים',"go('alonim')",'עלוני שבת של בתי הכנסת ועלונים כלליים')}
+  ${it('🗞️','עלונים',"go('alonim')",'עלוני שבת של בתי הכנסת ועלונים כלליים')}
   ${it(ic('printer','md'),'הדפסת לוחות',"printCenter()",'זמנים, שבת, בית כנסת, סיכום יום ולוח חודש')}
   ${it('📮','תיבת הודעות למנהל'+ibBadge(ROLE&&ROLE.type==='admin'?ibAdminNew():ibUserNew()),"go('inbox')",'רעיונות, בקשות, מידע להוסיף ותקלות')}
-  ${it('📢','כל העדכונים',"go('updates')")}
+  ${it('✨','כל העדכונים',"go('updates')")}
   ${it('⭐','האזור האישי שלי',"go('mine')",'בתי הכנסת המועדפים · תזכורות · התראות · תהילים')}
   ${it('♿','נגישות ותצוגה',"openA11y()",'גודל טקסט · ניגודיות · מצב לילה')}
   ${it('🔑','כניסת גבאים',"openLogin()")}
   ${ROLE?.type==='admin'?it('🛡️','לוח ניהול',"go('admin')"):''}
-  ${NAT.on?it('📌',"ווידג'ט למסך הבית","wPin()",'המניין הקרוב · זמני היום · שבת'):it('📲','התקנה כאפליקציה',"installInfo()",'הוספה למסך הבית')}
+  ${NAT.on?it('🧩',"ווידג'ט למסך הבית","wPin()",'המניין הקרוב · זמני היום · שבת'):it('📲','התקנה כאפליקציה',"installInfo()",'הוספה למסך הבית')}
   ${!NAT.on&&DEV.android?it('🤖',"אפליקציית אנדרואיד + ווידג'ט","apkInfo()",'הורדה בטוחה · הסבר והוראות'):''}
-  ${it('📜','תקנון ותנאי שימוש',"go('terms')",'אפליקציה פרטית · כל הזכויות שמורות')}
+  ${it('⚖️','תקנון ותנאי שימוש',"go('terms')",'אפליקציה פרטית · כל הזכויות שמורות')}
   </div>${ytCard()}<div class="priv-foot" onclick="go('terms')">"אשריכם ישראל" – אפליקציה פרטית בבעלות "חי אפליקציות" · כל הזכויות שמורות ©</div>`;
 }
 function updates(){
@@ -4908,7 +4908,7 @@ function shareAppText(){return `📲 *${S.settings.appName||'אשריכם ישר
 function shareApp(){const t=shareAppText();if(navigator.share)navigator.share({title:S.settings.appName,text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t))}
 function shareAppWa(){window.open('https://wa.me/?text='+encodeURIComponent(shareAppText()))}
 function copyAppLink(){(navigator.clipboard?navigator.clipboard.writeText(APP_URL):Promise.reject()).then(()=>toast('הקישור הועתק 📋')).catch(()=>prompt('העתיקו את הקישור:',APP_URL))}
-function shareAppCard(){return `<div class="card share-app"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:2rem">💝</span><div style="flex:1"><b>שתפו את האפליקציה</b><div class="muted">זכו את השכנים, המשפחה והחברים</div></div></div>
+function shareAppCard(){return `<div class="card share-app"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:2rem">📤</span><div style="flex:1"><b>שתפו את האפליקציה</b><div class="muted">זכו את השכנים, המשפחה והחברים</div></div></div>
   <div class="btns" style="margin-top:10px"><button class="btn" style="flex:1" onclick="shareApp()">📤 שיתוף</button><button class="btn sec" style="background:#25d366;color:#fff" onclick="shareAppWa()">💬 וואטסאפ</button><button class="btn ghost" onclick="copyAppLink()" aria-label="העתקת קישור">📋</button></div></div>`}
 /* ===== 🔔 התראות דחיפה – OneSignal ===== */
 const OS_APP='8adb46b8-0320-45d3-a852-bf0ae8d0e0fb';
