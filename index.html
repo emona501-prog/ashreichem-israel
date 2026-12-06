@@ -117,7 +117,7 @@ textarea.inp{min-height:80px}
 .ed2 .full{grid-column:1/-1}
 .menu .row{cursor:pointer;font-weight:700}
 .menu .row .em{font-size:1.4rem;width:34px;text-align:center}
-.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;padding:11px 18px;border-radius:14px;z-index:60;font-weight:600;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 18px;border-radius:14px;z-index:99999;pointer-events:none;animation:tstIn .25s ease-out;font-size:.95rem;font-weight:600;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .th{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 .th button{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:.75rem;cursor:pointer;padding:0}
 .th button.on{background:var(--ok);color:#fff;border-color:var(--ok)}
@@ -492,6 +492,7 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
 .chip{box-shadow:0 2px 0 rgba(10,22,45,.14),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .08s}
 .chip:active{transform:translateY(2px);box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
 @media (prefers-reduced-motion:reduce){.btn,.chip{transition:none}}
+@keyframes tstIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -1192,7 +1193,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v195';
+const APP_V='ashreichem-v196';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
