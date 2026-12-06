@@ -1193,7 +1193,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v196';
+const APP_V='ashreichem-v197';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1311,6 +1311,10 @@ function statsCard(){const st=S.stats||{days:{},views:{}};const t=iso(new Date()
   <div class="st-sec">👥 משתמשים (מכשירים)</div>
   <div class="stat"><div><b>${st.users||0}</b>סה״כ משתמשים</div><div><b>${(st.dau||{})[t]||0}</b>פעילים היום</div><div><b>${stSum(st.dau,7)}</b>פעילים השבוע*</div></div>
   <div class="stat" style="margin-top:6px"><div><b>${(st.nu||{})[t]||0}</b>חדשים היום</div><div><b>${stSum(st.nu,7)}</b>חדשים השבוע</div><div><b>${st.inst||0}</b>📲 התקינו</div></div>
+  <div class="st-sec">🔴 הקהילה החיה</div>
+  <div class="stat"><div><b>${st.live||0}</b>חברים</div><div><b>${(st.ldau||{})[t]||0}</b>חברים פעילים היום</div><div><b>${stSum(st.ldau,7)}</b>פעילים השבוע*</div></div>
+  <div class="stat" style="margin-top:6px"><div><b>${(st.lrep||{})[t]||0}</b>דיווחים היום</div><div><b>${stSum(st.lrep,7)}</b>דיווחים השבוע</div><div><b>${stSum(st.lq,7)}</b>שאלות השבוע</div></div>
+  <div class="muted" style="font-size:.78rem">נספר מעכשיו: כל חבר נספר בכניסה הבאה שלו לאפליקציה</div>
   <div class="st-sec">🚪 כניסות</div>
   <div class="stat"><div><b>${(st.days||{})[t]||0}</b>היום</div><div><b>${stSum(st.days,7)}</b>השבוע</div><div><b>${st.visits||0}</b>סה״כ</div></div>
   <div class="st-sec">14 הימים האחרונים</div><div class="st-ch">${bars}</div><div class="muted" style="font-size:.8rem">▮ כחול – כניסות · ▮ ירוק – משתמשים שונים באותו יום</div>
@@ -1409,17 +1413,18 @@ function liveAsk(sid,pid){const s=shul(sid),p=s&&prAll(s).find(x=>x.id===pid);if
   <p class="muted" style="text-align:center;margin:12px 0 6px">אתם במניין? ספרו לכולם מה קורה עכשיו 👇</p>
   <div class="live-grid">${keys.map(k=>`<button class="live-o" onclick="liveDo('${sid}','${pid}','${k}')"><span>${LIVE_ST[k][0]}</span>${LIVE_ST[k][1]}</button>`).join('')}</div>
   <div class="muted" style="font-size:.84rem;text-align:center;margin-top:10px">הדיווח מגיע למתפללים שסימנו ⭐ את בית הכנסת. ${U.noLive?'<b>כרגע אתם לא מקבלים התראות על דיווחים.</b>':''} <a href="#" onclick="event.preventDefault();liveOpt()">${U.noLive?'🔔 לקבל שוב התראות':'🔕 לא לקבל התראות על דיווחים'}</a></div>`,'📢 דיווח חי מהמניין')}
+async function liveStat(f){try{if(isMe()||!C.ok)return;C.F.setDoc(dref('stats','visits'),{[f]:{[iso(new Date())]:C.F.increment(1)}},{merge:true}).catch(()=>{})}catch(e){}}
 async function liveDo(sid,pid,st){if(!needCloud())return;const k=liveKey(sid,pid);U.liveAt=U.liveAt||{};
   if(U.liveAt[k]&&Date.now()-U.liveAt[k]<2*6e4)return toast('כבר דיווחתם לפני רגע 🙏 אפשר לדווח שוב בעוד דקה-שתיים');
   const v=LIVE[k],same=v&&v.st===st&&Date.now()-v.at<15*6e4;
   try{await C.F.setDoc(dref('live',k),{sid,pid,day:iso(new Date()),st,at:Date.now(),uid:myUid(),cnt:same?C.F.increment(1):1},{merge:true})}catch(e){return cerr(e)}
-  U.liveAt[k]=Date.now();saveU();popAdd(sid,2,1);closeModal();toast('🙏 תודה! הדיווח עודכן לכולם');
+  U.liveAt[k]=Date.now();saveU();liveStat('lrep');popAdd(sid,2,1);closeModal();toast('🙏 תודה! הדיווח עודכן לכולם');
   if(!same&&RELAY())try{fetch(RELAY(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind:'live',id:k})})}catch(e){}}
 async function liveQ(sid,pid,i){if(!needCloud())return;const k=liveKey(sid,pid),q=LIVE_Q[i];U.liveQAt=U.liveQAt||{};
   if(U.liveQAt[k]&&Date.now()-U.liveQAt[k]<5*6e4)return toast('כבר שאלתם לפני רגע – נחכה לתשובה 🙏');
   const v=LIVE[k],t=Date.now();
   try{await C.F.setDoc(dref('live',k),{sid,pid,day:iso(new Date()),st:v&&v.st||'',at:v&&v.at||0,uid:myUid(),cnt:v&&v.cnt||0,q,qat:t,qsub:osSub()},{merge:true})}catch(e){return cerr(e)}
-  U.liveQAt[k]=t;U.myQ=U.myQ||{};U.myQ[k]=t;saveU();closeModal();toast('❓ השאלה נשלחה למתפללים של בית הכנסת – תקבלו הודעה כשיענו');
+  U.liveQAt[k]=t;liveStat('lq');U.myQ=U.myQ||{};U.myQ[k]=t;saveU();closeModal();toast('❓ השאלה נשלחה למתפללים של בית הכנסת – תקבלו הודעה כשיענו');
   if(RELAY())try{fetch(RELAY(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kind:'liveq',id:k})})}catch(e){}}
 function liveJoin(on){U.live=!!on;U.liveAsked=1;if(on)U.noLive=false;saveU();pushTags();closeModal();
   if(!on&&C.unsub.live){try{C.unsub.live()}catch(e){}delete C.unsub.live;LIVE={}}
@@ -4170,7 +4175,8 @@ function countVisit(){if(isMe())return;
   if(sessionStorage.getItem('kv2')==='1')return;sessionStorage.setItem('kv2','1');
   const F=C.F,t=iso(new Date());const o={total:F.increment(1),days:{[t]:F.increment(1)}};
   if(!U.counted){o.users=F.increment(1);o.nu={[t]:F.increment(1)};U.counted=1;saveU()}
-  if(U.lastDay!==t){o.dau={[t]:F.increment(1)};U.lastDay=t;saveU()}
+  if(U.lastDay!==t){o.dau={[t]:F.increment(1)};if(LIVE_ON())o.ldau={[t]:F.increment(1)};U.lastDay=t;saveU()}
+  if(LIVE_ON()&&!U.liveCnt){o.live=F.increment(1);U.liveCnt=1;saveU()}else if(!LIVE_ON()&&U.liveCnt){o.live=F.increment(-1);U.liveCnt=0;saveU()}
   if((isStandalone()||NAT.on)&&!U.instCnt){o.inst=F.increment(1);U.instCnt=1;saveU()}
   F.setDoc(dref('stats','visits'),o,{merge:true}).catch(()=>{});
 }
