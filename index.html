@@ -1209,7 +1209,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v200';
+const APP_V='ashreichem-v201';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -3234,8 +3234,9 @@ function zmShare(k,ds){
     c={title:'שבת שלום',date:parTitle(s)+' · ערב שבת · '+hebDate(f)+' · '+gStr(f),rows:CITIES.map(([n,la,lo,el])=>{const a=zmanim(f,{lat:la,lng:lo,elev:el}),b=zmanim(s,{lat:la,lng:lo,elev:el});return{t:n,s:'הדלקת נרות '+hm(a.candle20)+' · 40 דק׳: '+hm(a.candle40)+'  ·  צאת השבת '+hm(b.tzeit)+'  ·  ר״ת '+hm(b.rt)}}),foot:'שַׁבָּת שָׁלוֹם וּמְבֹרָךְ!'};}
   else if(k==='omer'){let x=new Date(dt);for(let i=0;i<60&&!omerOn(x);i++)x=addDays(x,1);const n=omerOn(x);const z=zmanim(x);
     c={title:'ספירת העומר',date:'ליל '+hebDate(addDays(x,1),1)+' · '+gStr(x),big:omerText(n),rows:[{t:'סופרים אחרי צאת הכוכבים',s:hm(z.tzeit)+' · '+LOC().name}],foot:'הָרַחֲמָן הוּא יַחֲזִיר לָנוּ עֲבוֹדַת בֵּית הַמִּקְדָּשׁ לִמְקוֹמָהּ'};}
-  else if(k==='hol'){let x=null,h=null;for(let i=0;i<60&&!x;i++){const y=addDays(dt,i),hh=holidaysOn(y).filter(t=>t!=='ראש חודש');if(hh.length){x=y;h=hh}}if(!x)return toast('אין חג קרוב');
+  else if(k==='hol'){let x=null,h=null;const nowD=new Date(),st0=(iso(dt)===iso(nowD)&&nowD>=zmanim(dt).set)?1:0;for(let i=st0;i<60&&!x;i++){const y=addDays(dt,i),hh=holidaysOn(y).filter(t=>t!=='ראש חודש');if(hh.length){x=y;h=hh}}if(!x)return toast('אין חג קרוב');
     const z=zmanim(x),zp=zmanim(addDays(x,-1)),fast=h.some(t=>/צום|תענית|תשעה באב/.test(t)),rows=[];
+    if(/חנוכה/.test(h.join())){const nx=holidaysOn(addDays(x,1)).find(t=>/חנוכה/.test(t)&&/נר/.test(t));if(nx)rows.push({t:'בערב מדליקים: '+nx.replace(/^.*?(נר)/,'$1'),s:x.getDay()===5?'לפני שבת · עד '+CB(z):'אחרי השקיעה'})}
     if(fast){if(/תשעה באב|יום הכיפורים/.test(h.join()))rows.push({t:'תחילת הצום',s:hm(zp.set)+' (שקיעה בערב)'});else rows.push({t:'תחילת הצום',s:hm(z.alot)+' (עלות השחר)'});rows.push({t:'סוף הצום',s:hm(z.tzeit)})}
     else rows.push({t:'שקיעה',s:hm(z.set)},{t:'צאת הכוכבים',s:hm(z.tzeit)});
     c={title:h.join(' · '),date:'יום '+DAYNAMES[x.getDay()]+' · '+hebDate(x)+' · '+gStr(x),rows,foot:fast?'צוֹם קַל וּמוֹעִיל!':/חנוכה/.test(h.join())?'חַג אוּרִים שָׂמֵחַ!':/פורים/.test(h.join())?'פּוּרִים שָׂמֵחַ!':'חַג שָׂמֵחַ!'};}
