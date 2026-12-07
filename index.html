@@ -474,7 +474,7 @@ body.nomotion .chan-f,body.nomotion #chanFab{animation:none}
 .wx-row .wr-b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wx-row .wr-b b{font-size:17px;color:#ffd978}.wx-row .wr-b small{opacity:.8;font-size:13px}.wx-chv{color:#ffd978;font-size:22px;font-weight:700}
 .kun-fold .fold-sub{font-weight:800;color:#8a6a10;margin:12px 0 4px;font-size:1.05rem}.kun-fold p.ins{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.9rem;margin:0 0 4px;line-height:1.5}
 .kun-tabs{margin:0}.kun-tb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 2px}
-.kun-fold{border:1px solid #e0c675;border-radius:12px;margin:8px 0;padding:0 12px;background:var(--card)}.kun-fold summary{font-weight:800;font-size:1.15rem;padding:10px 0;cursor:pointer;color:#8a6a10}.kun-fold[open] summary{border-bottom:1px solid #e0c675;margin-bottom:8px}.kun-fold p{font-size:1.18rem;line-height:1.9}.fold-sub{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.kun-sh{text-align:center;margin:10px 0 12px}.kun-sh .btn{display:inline-flex;align-items:center;gap:6px}.kun-fold{border:1px solid #e0c675;border-radius:12px;margin:8px 0;padding:0 12px;background:var(--card)}.kun-fold summary{font-weight:800;font-size:1.15rem;padding:10px 0;cursor:pointer;color:#8a6a10}.kun-fold[open] summary{border-bottom:1px solid #e0c675;margin-bottom:8px}.kun-fold p{font-size:1.18rem;line-height:1.9}.fold-sub{font-family:'Assistant',sans-serif;color:var(--muted);font-size:.85rem;margin-bottom:6px}
 .lu-sel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:.92rem;opacity:.95}.lu-sel select{font:inherit;font-weight:700;border-radius:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:inherit}.lu-sel option{color:#111}
 #btBar{position:fixed;left:0;right:0;z-index:29;height:34px;background:linear-gradient(90deg,#1f3a5c,#24456b);color:#fff;overflow:hidden;display:flex;align-items:center;font-weight:700;font-size:.92rem;box-shadow:0 -2px 8px rgba(0,0,0,.15)}#btBar .bt-run{display:inline-block;white-space:nowrap;padding-inline-start:100%;animation:run linear infinite}#btBar .bt-it{padding:0 10px;cursor:pointer}#btBar .bt-it b{color:#f3c74f}#btBar .bt-pr{color:#f3c74f}#btBar .bt-sep{color:#f3c74f;opacity:.7}#btBar .bt-x{position:absolute;left:0;top:0;bottom:0;z-index:2;background:#1f3a5c;color:#cfd8e3;border:0;width:30px;font-size:.8rem}body.has-bt main{padding-bottom:50px}body.has-bt #ytFab{bottom:134px}body.has-bt #chanFab{bottom:calc(204px + env(safe-area-inset-bottom))}body.nomotion #btBar .bt-run{animation:none}
 .bt-stat{display:flex;gap:8px;margin-bottom:10px}.bt-stat div{flex:1;background:var(--gold-soft);border-radius:12px;padding:8px 4px;text-align:center}.bt-stat b{display:block;font-size:1.35rem;color:var(--pri)}.bt-stat span{font-size:.78rem;color:var(--muted)}
@@ -846,12 +846,21 @@ function holTip(){try{if(!ROLE||ROLE.type!=='gabbai'||localStorage.getItem('holT
 let KUN=null;
 function kunV(){if(!KUN){fetch('chanuka.json').then(r=>r.json()).then(d=>{KUN=d;render()}).catch(()=>toast('אין חיבור – נסו שוב'));return '<div class="empty-msg">טוען…</div>'}
   const t=+(ST.k||0),c=KUN[t]||KUN[0],n=chanN(0)||(chanNow()||{}).n||0;
-  const blk=b=>b[0]==='ins'?`<div class="kun-ins">${esc(b[1])}</div>`:b[0]==='h'?`<h3 class="kun-h">${esc(b[1])}</h3>`:b[0]==='tabs'?kunTabs(b):b[0]==='fold'?`<details class="kun-fold"${n&&b[2]==='נֵר '+['רִאשׁוֹן','שֵׁנִי','שְׁלִישִׁי','רְבִיעִי','חֲמִישִׁי','שִׁשִּׁי','שְׁבִיעִי','שְׁמִינִי'][n-1]?' open':''}><summary>${esc(b[2]||'')}</summary>${b[1]}</details>`:`<p class="kun-p">${b[1]}</p>`;
+  const blk=b=>b[0]==='ins'?`<div class="kun-ins">${esc(b[1])}</div>`:b[0]==='h'?`<h3 class="kun-h">${esc(b[1])}</h3>`:b[0]==='tabs'?kunTabs(b):b[0]==='fold'?`<details class="kun-fold"${n&&b[2]==='נֵר '+['רִאשׁוֹן','שֵׁנִי','שְׁלִישִׁי','רְבִיעִי','חֲמִישִׁי','שִׁשִּׁי','שְׁבִיעִי','שְׁמִינִי'][n-1]?' open':''}><summary>${esc(b[2]||'')}</summary>${b[1]}${kunShBtn(t,b[2]||'')}</details>`:`<p class="kun-p">${b[1]}</p>`;
   if((t===3||t===4)&&n)setTimeout(()=>{const D=document.querySelector('.kun-fold[open]');D&&D.scrollIntoView({block:'start',behavior:'smooth'})},400);
   return `<div class="kun-hero">${chanHtml(Math.max(1,n),1)}<div><h2 style="margin:0;font-family:'Frank Ruhl Libre',serif">קונטרס חנוכה</h2><div class="muted">${n?'הלילה: נר '+CH_ORD[n]:'סדר ההדלקה, ברכות ותפילות'}</div></div></div>
   <div class="chips">${KUN.map((x,i)=>`<button class="chip ${i===t?'on':''}" onclick="ST.k=${i};render();scrollTo(0,0)">${esc(x.t.replace(/[֑-ׇ]/g,'').replace(/לשמונת ימי חנ[ו]?כה/,'לכל נר').replace(/ לימי חנ[ו]?כה/,'').replace(/ מימי חנ[ו]?כה/,'').replace(/ על חנ[ו]?כה/,''))}</button>`).join('')}</div>
-  <div class="card kun"><h2 class="kun-t">${esc(c.t)}</h2>${c.i.map(it=>it.b.map(blk).join('')).join('')}</div>
+  <div class="card kun"><h2 class="kun-t">${esc(c.t)}</h2>${c.i.map(it=>it.b.map(blk).join('')).join('')}${c.i.some(it=>it.b.some(b=>b[0]==='fold'))?'':kunShBtn(t,'')}</div>
   ${t<KUN.length-1?`<button class="btn sec" style="width:100%" onclick="ST.k=${t+1};render();scrollTo(0,0)">הבא: ${esc(KUN[t+1].t)} ‹</button>`:''}`}
+/* שיתוף תפילה מהקונטרס – בסוף כל תפילה */
+const SH_IC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+function kunShBtn(t,f){return `<div class="kun-sh"><button type="button" class="btn sec sm" onclick="kunShare(${t},'${esc(f).replace(/'/g,"\\'")}')">${SH_IC} שיתוף התפילה</button></div>`}
+function kunPlain(h){return String(h||'').replace(/<br\s*\/?>/g,' ').replace(/<\/(p|div|h3|h4)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/[ \t]+/g,' ').replace(/\n\s*/g,'\n').trim()}
+function kunShare(t,f){const c=KUN&&KUN[t];if(!c)return;let tx='';
+  if(f){c.i.forEach(it=>it.b.forEach(b=>{b[0]==='fold'&&b[2]===f&&(tx=kunPlain(b[1]))}))}
+  else{const L=[];c.i.forEach(it=>it.b.forEach(b=>{if(b[0]==='p')L.push(kunPlain(b[1]));else if(b[0]==='h')L.push(kunPlain(b[1]));else if(b[0]==='tabs'){const T=(b[1]||[]).filter(x=>!(x[2]&&x[2].h));let v='';try{v=localStorage.getItem('kt_'+(b[2]||'nus'))||''}catch(e){}const x=T.find(x=>x[0]===v)||T[0];x&&L.push(kunPlain(x[1]))}}));tx=L.join('\n')}
+  if(!tx)return toast('אין טקסט לשיתוף');
+  const ttl=c.t.replace(/[֑-ׇ]/g,'');shareCard({title:ttl+(f?' – '+f.replace(/[֑-ׇ]/g,''):''),date:'',rows:[],prose:tx,foot:'קונטרס חנוכה'})}
 function kunTabs(b){const k=b[2]||'nus',L=(b[1]||[]).filter(x=>!(x[2]&&x[2].h));if(!L.length)return'';let sel=0;try{const v=localStorage.getItem('kt_'+k);const i=L.findIndex(x=>x[0]===v);i>=0&&(sel=i)}catch(e){}
   return `<div class="kun-tabs" data-k="${esc(k)}"><div class="kun-tb">${L.map((x,i)=>`<button type="button" class="chip ${i===sel?'on':''}" onclick="kunTab(this,${i})">${esc(x[0])}</button>`).join('')}</div>${L.map((x,i)=>`<div class="kun-tp"${i===sel?'':' hidden'}>${x[1]}</div>`).join('')}</div>`}
 function kunTab(el,i){const w=el.closest('.kun-tabs');w.querySelectorAll('.kun-tb .chip').forEach((c,j)=>c.classList.toggle('on',j===i));w.querySelectorAll('.kun-tp').forEach((p,j)=>p.hidden=j!==i);try{localStorage.setItem('kt_'+w.dataset.k,el.textContent)}catch(e){}}
@@ -1193,7 +1202,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v197';
+const APP_V='ashreichem-v198';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -3260,7 +3269,12 @@ function drawShare(){
   const bottom=H-250;
   {let ch=0;if(c.big){x.font=`800 54px ${SER}`;ch+=wrapT(x,c.big,W-200).length*72+20}const n=Math.max(1,c.rows.length);
    ch+=c.table?n*Math.min(78,(bottom-y-ch)/n):n*Math.min(170,(bottom-y-ch)/n);y+=Math.max(0,(bottom-y-ch)/2-10)}
-  if(c.big){x.fillStyle=T.ink;x.font=`800 54px ${SER}`;const L=wrapT(x,c.big,W-200);L.forEach(l=>{x.fillText(l,W/2,y+50);y+=72});y+=20}
+  if(c.prose){/* טקסט רציף (תפילה) – גודל אות שמתאים לשטח */
+    const top=y-Math.max(0,(bottom-y)/2-10)+10,av=bottom-top-20,TX=c.prose.replace(/\s+/g,' ').trim();let fs=50,L,lh;
+    for(;fs>=24;fs-=2){x.font=`500 ${fs}px ${SER}`;L=wrapT(x,TX,W-200);lh=fs*1.55;if(L.length*lh<=av)break}
+    const mx=Math.floor(av/lh);if(L.length>mx){L=L.slice(0,mx);L[mx-1]=L[mx-1].replace(/\s*\S*$/,'')+' …'}
+    x.fillStyle=T.ink;let yy=top+Math.max(0,(av-L.length*lh)/2)+fs;L.forEach(l=>{x.fillText(l,W/2,yy);yy+=lh});y=bottom}
+  else if(c.big){x.fillStyle=T.ink;x.font=`800 54px ${SER}`;const L=wrapT(x,c.big,W-200);L.forEach(l=>{x.fillText(l,W/2,y+50);y+=72});y+=20}
   if(c.table){const n=c.rows.length;const rh=Math.min(78,(bottom-y)/n);const fs=Math.round(rh*.52);
     c.rows.forEach((r,i)=>{const yy=y+i*rh;if(i%2===0){x.fillStyle=T.band;x.fillRect(110,yy,W-220,rh-6)}
       x.fillStyle=T.ink;x.textAlign='right';x.font=`700 ${fs}px ${SER}`;x.fillText(r.t,W-140,yy+rh*.64);
@@ -3276,7 +3290,7 @@ function drawShare(){
   x.fillStyle='#ff4040';x.font=`700 25px ${SAN}`;x.fillText('▶ ערוץ גאולה וישועה ביוטיוב · youtube.com/@yeshurun148',W/2,H-62);
 }
 function shareCaption(){const c=SH.c;return '✦ '+c.title+(c.date?' – '+c.date:'')+'\n\n📲 להורדת אפליקציית '+(S.settings.appName||'אשריכם ישראל')+':\n'+APP_URL+'\n\n▶️ ערוץ גאולה וישועה ביוטיוב:\n'+YT_URL}
-function shareTxt(){const c=SH.c;const t='*'+c.title+'*\n'+(c.date||'')+'\n'+(c.big?c.big+'\n':'')+'\n'+c.rows.map(r=>r.v?r.t+': *'+r.v+'*':'*'+r.t+'*'+(r.s?'\n'+r.s:'')).join('\n')+'\n\n'+(c.foot||'')+'\n\n'+shareCaption().split('\n\n').slice(1).join('\n\n');
+function shareTxt(){const c=SH.c;if(c.prose){const t='*'+c.title+'*\n\n'+c.prose+'\n\n'+shareCaption().split('\n\n').slice(1).join('\n\n');if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t));return}const t='*'+c.title+'*\n'+(c.date||'')+'\n'+(c.big?c.big+'\n':'')+'\n'+c.rows.map(r=>r.v?r.t+': *'+r.v+'*':'*'+r.t+'*'+(r.s?'\n'+r.s:'')).join('\n')+'\n\n'+(c.foot||'')+'\n\n'+shareCaption().split('\n\n').slice(1).join('\n\n');
   if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t))}
 function doShare(sh){const cv=$('#shCv');cv.toBlob(async b=>{const f=new File([b],'ashreichem-'+Date.now()+'.jpg',{type:'image/jpeg'});
   if(sh&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:shareCaption()});return}catch(e){if(e.name==='AbortError')return}}
