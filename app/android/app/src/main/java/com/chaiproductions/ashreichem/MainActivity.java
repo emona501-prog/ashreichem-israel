@@ -78,6 +78,14 @@ public class MainActivity extends BridgeActivity {
     private int actTries = 0;
 
     @Override
+    public void onResume() {
+        super.onResume();
+        // 🧹 כשנכנסים לאפליקציה – מנקים את ההתראות הישנות מהווילון (כולל הרשומות של OneSignal, כדי שלא יחזרו)
+        try { OneSignal.getNotifications().clearAllNotifications(); } catch (Throwable t) { }
+        try { android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE); if (nm != null) nm.cancelAll(); } catch (Throwable t) { }
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);

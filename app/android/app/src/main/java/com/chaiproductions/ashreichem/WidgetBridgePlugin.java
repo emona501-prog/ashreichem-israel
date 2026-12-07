@@ -69,6 +69,8 @@ public class WidgetBridgePlugin extends Plugin {
     @PluginMethod
     public void clearNotifs(PluginCall call) {
         try {
+            // OneSignal שומר התראות שלא נסגרו ומחזיר אותן אחרי הפעלה מחדש – לכן מנקים גם דרכו
+            try { com.onesignal.OneSignal.getNotifications().clearAllNotifications(); } catch (Throwable t) { }
             NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancelAll();
         } catch (Exception e) { }
