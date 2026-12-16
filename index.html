@@ -1209,7 +1209,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v203';
+const APP_V='ashreichem-v204';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -3823,25 +3823,31 @@ ${l}`:''}
 
 הקוד אישי – לא להעביר הלאה. תודה רבה! 🌟`}
 /* ===== ➕ צירוף גבאי חדש – מזינים טלפון, נשמר בבית הכנסת, ונשלחת לו הודעה עם הקוד ===== */
-function ngCard(){return `<div class="card" style="border:2px solid #1fa855"><h3>➕ צירוף גבאי לבית כנסת</h3><div class="muted">קיבלתם טלפון של גבאי (חדש או מחליף)? מזינים אותו – והוא מקבל מיד הודעה מוכנה עם הקוד של בית הכנסת.</div>
-  <button class="btn" style="width:100%;margin-top:8px;min-height:50px;background:#1fa855" onclick="window._ng=null;ngOpen()">➕ צירוף גבאי</button></div>`}
+function ngCard(){return `<div class="card" style="border:2px solid #1fa855"><h3>🚀 שיגור מהיר לגבאי</h3><div class="muted">קיבלתם טלפון של גבאי? מדביקים מספר, כותבים שם, בוחרים בית כנסת – ו"שגר". הגבאי מקבל הודעה אישית עם שמו, הקישור והקוד – ומתחיל לעבוד.</div>
+  <button class="btn" style="width:100%;margin-top:8px;min-height:54px;font-size:1.1rem;background:#1fa855" onclick="window._ng=null;ngOpen()">🚀 שיגור לגבאי</button></div>`}
+function ngMatch(ph){const d=(ph||'').replace(/\D/g,'').replace(/^972/,'0');if(d.length<9)return null;const all=ALLSH||S.shuls||[];
+  const hit=all.find(x=>[x.phone,...(x.gabbaim||[]).map(g=>g.phone)].some(p=>(p||'').replace(/\D/g,'').replace(/^972/,'0')===d));if(hit)return hit.id;
+  const m=(S.ibAll||[]).find(x=>x.sid&&(x.phone||'').replace(/\D/g,'').replace(/^972/,'0')===d);return m?m.sid:null}
+async function ngPaste(){try{const t=await navigator.clipboard.readText();if(t){ngKeep();window._ng.phone=t.trim();const sid=ngMatch(t);if(sid&&!window._ng.sid)window._ng.sid=sid;ngOpen()}}catch(e){toast('לחיצה ארוכה בשדה ← הדבקה')}}
 function ngOpen(){const N=window._ng||(window._ng={sid:'',q:'',name:'',phone:'',mode:'add'});const all=(ALLSH||S.shuls).slice().sort((a,b)=>String(a.name).localeCompare(b.name,'he'));
   const q=(N.q||'').trim(),L=q?all.filter(x=>(x.name+' '+(x.nh||'')+' '+(x.address||'')).includes(q)).slice(0,8):[],sh=N.sid&&shul(N.sid);
-  modal(`<label class="f">בית הכנסת</label>${sh?`<div class="row"><div class="main"><b>${esc(sh.name)}</b><span class="muted">${esc(sh.nh||'')}${gabPh(sh)?' · גבאי נוכחי: '+esc((gabPh(sh).name||'')+' '+gabPh(sh).phone):''}</span></div><button class="btn ghost sm" onclick="ngKeep();window._ng.sid='';ngOpen()">החלפה</button></div>`
+  modal(`  <label class="f">📞 טלפון של הגבאי</label><div style="display:flex;gap:6px"><input class="inp" style="flex:1;font-size:1.2rem;direction:ltr;text-align:right" id="ngP" inputmode="tel" maxlength="15" value="${esc(N.phone)}" placeholder="05X-XXXXXXX" oninput="window._ng.phone=this.value;const w=$('#ngW');if(w)w.innerHTML=ngWarn(this.value);const sid=ngMatch(this.value);if(sid&&!window._ng.sid){ngKeep();window._ng.sid=sid;ngOpen()}"><button class="btn sec" style="flex:none" onclick="ngPaste()">📋 הדבקה</button></div><div id="ngW">${ngWarn(N.phone)}</div>
+  <label class="f">👤 שם הגבאי (יופיע בהודעה)</label><input class="inp" id="ngN" maxlength="40" value="${esc(N.name)}" placeholder="למשל: הרב משה כהן">
+  <label class="f">🕍 בית הכנסת</label>${sh?`<div class="row"><div class="main"><b>${esc(sh.name)}</b><span class="muted">${esc(sh.nh||'')}${gabPh(sh)?' · גבאי נוכחי: '+esc((gabPh(sh).name||'')+' '+gabPh(sh).phone):''}</span></div><button class="btn ghost sm" onclick="ngKeep();window._ng.sid='';ngOpen()">החלפה</button></div>`
    :`<input class="inp" id="ngQ" placeholder="🔎 מקלידים חלק מהשם…" value="${esc(N.q)}" oninput="window._ng.q=this.value;clearTimeout(window._ngT);window._ngT=setTimeout(()=>{ngKeep();ngOpen();setTimeout(()=>{const e=$('#ngQ');if(e){e.focus();e.setSelectionRange(99,99)}},30)},350)">${L.map(x=>`<div class="row" role="button" style="cursor:pointer" onclick="ngKeep();window._ng.sid='${x.id}';ngOpen()"><div class="main"><b>${esc(x.name)}</b><span class="muted">${esc(x.nh||'')}</span></div><span>‹</span></div>`).join('')}`}
-  <label class="f">שם הגבאי</label><input class="inp" id="ngN" maxlength="40" value="${esc(N.name)}" placeholder="למשל: הרב משה כהן">
-  <label class="f">טלפון</label><input class="inp" id="ngP" inputmode="tel" maxlength="15" value="${esc(N.phone)}" placeholder="05X-XXXXXXX" oninput="window._ng.phone=this.value;const w=$('#ngW');if(w)w.innerHTML=ngWarn(this.value)"><div id="ngW">${ngWarn(N.phone)}</div>
   ${sh&&(sh.gabbaim||[]).some(g=>g.name||g.phone)?`<label class="f">הגבאים הקיימים</label><div class="chips" style="flex-wrap:wrap"><button class="chip ${N.mode==='add'?'on':''}" onclick="ngKeep();window._ng.mode='add';ngOpen()">➕ להוסיף לצד הקיימים</button><button class="chip ${N.mode==='rep'?'on':''}" onclick="ngKeep();window._ng.mode='rep';ngOpen()">🔄 להחליף את הגבאי הקודם</button></div>`:''}
-  <button class="btn" style="width:100%;min-height:52px;margin-top:14px;background:#1fa855" onclick="ngSave()">✅ שמירה והכנת הודעה עם הקוד</button>`,'➕ צירוף גבאי')}
+  <button class="btn" style="width:100%;min-height:58px;margin-top:14px;font-size:1.2rem;background:#1fa855" onclick="ngSave(1)">🚀 שגר</button>
+  <button class="btn ghost sm" style="width:100%;margin-top:6px" onclick="ngSave()">✏️ לראות ולערוך את ההודעה לפני השליחה</button>`,'🚀 שיגור לגבאי');setTimeout(()=>{const e=$('#ngP');if(e&&!e.value)e.focus()},100)}
 function ngWarn(p){if(!p)return'';const b=telBad(p),k=kosherOf(p);return b?`<div style="color:#b91c1c;font-weight:700;margin-top:4px">${b}</div>`:k?`<div style="color:#1e3a8a;font-weight:700;margin-top:4px">📵 מספר כשר (${k}) – ההודעה תישלח ב-SMS</div>`:''}
 function ngKeep(){const N=window._ng;if(!N)return;const g=id=>($('#'+id)||{}).value;if(g('ngN')!==undefined)N.name=g('ngN');if(g('ngP')!==undefined)N.phone=g('ngP')}
-async function ngSave(){ngKeep();const N=window._ng,s=shul(N.sid);if(!s)return toast('בחרו בית כנסת');const ph=(N.phone||'').trim(),nm=(N.name||'').trim();if(!ph)return toast('הזינו טלפון');
+async function ngSave(fast){ngKeep();const N=window._ng,s=shul(N.sid);if(!s)return toast('בחרו בית כנסת');const ph=(N.phone||'').trim(),nm=(N.name||'').trim();if(!ph)return toast('הזינו טלפון');
   if(telBad(ph)&&!confirm('המספר נראה שגוי. לשמור בכל זאת?'))return;if(!needCloud())return;
   const old=(s.gabbaim||[]).filter(g=>(g.name||'').trim()||(g.phone||'').trim()),ng={name:nm,phone:ph};
   const G=N.mode==='rep'?[ng]:[ng,...old.filter(g=>(g.phone||'').replace(/\D/g,'')!==ph.replace(/\D/g,''))];
   try{await C.F.updateDoc(dref('shuls',s.id),{gabbaim:G,gabbai:nm,phone:ph});s.gabbaim=G;s.gabbai=nm;s.phone=ph}catch(e){return cerr(e)}
   if(!codeOf(s.id)){toast('נשמר ✔️ – לבית הכנסת עוד אין קוד, צרו אותו בעריכה');return editShul(s.id)}
   const m={id:'ng',sid:s.id,name:nm,phone:ph},k=kosherOf(ph);window._ngM=m;
+  if(fast){closeModal();if(k)location.href='sms:'+ph.replace(/[^\d+]/g,'')+'?body='+encodeURIComponent(codeMsg(m,'sms'));else window.open('https://wa.me/'+waNum(ph)+'?text='+encodeURIComponent(codeMsg(m)),'_blank');ngDone();return}
   modal(`<div style="text-align:center;font-weight:800;margin-bottom:6px">✅ ${esc(nm||'הגבאי')} נשמר כגבאי של "${esc(s.name)}"</div>
   <div style="display:flex;align-items:center;gap:10px;background:#faf3df;border:2px dashed #c49a2c;border-radius:14px;padding:8px 12px;margin:6px 0"><div style="flex:1"><div class="muted" style="font-size:.85rem">הקוד</div><div style="font-size:1.6rem;font-weight:900;letter-spacing:4px;direction:ltr;text-align:right">${esc(codeOf(s.id))}</div></div><button class="btn sec sm" onclick="codeCopy('${esc(codeOf(s.id))}')">📋</button></div>
   ${ngWarn(ph)}<textarea class="inp" id="cm_ng" style="min-height:230px;font-size:.92rem;margin-top:6px">${esc(codeMsg(m))}</textarea>
