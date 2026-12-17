@@ -1129,7 +1129,7 @@ function hlCheck(){if(!ntfOk('pop'))return;const R=REAL_ROLE||ROLE;if(!R||R.type
 const GC_CAT=[['baby','🍼','תינוקות וילדים'],['dress','👗','בגדים ושמלות'],['event','🍽️','כלים ואירועים'],['furn','🪑','ריהוט וציוד לבית'],['med','🩺','ציוד רפואי'],['loan','💰','הלוואות'],['books','📚','ספרים'],['tools','🧰','כלי עבודה'],['food','🥖','מזון'],['dist','🎁','חלוקות לחגים'],['other','🎁','אחר']];
 const gcCat=k=>GC_CAT.find(c=>c[0]===k)||GC_CAT[GC_CAT.length-1];
 function gcV(){const L=S.gmach||[],c=ST.gc||'',q=(ST.gq||'').trim(),adm=ROLE&&ROLE.type==='admin',P=S.gmachP||[];
-  const F=L.filter(g=>(!c||g.cat===c)&&(!q||[g.title,g.desc,g.addr,g.name].join(' ').includes(q))).sort((a,b)=>a.title.localeCompare(b.title,'he'));
+  const F=L.filter(g=>(!c||g.cat===c)&&(!q||txtHas([g.title,g.desc,g.addr,g.name].join(' '),q))).sort((a,b)=>a.title.localeCompare(b.title,'he'));
   return `<h2>🤝 גמ"חים וחלוקות בשכונה</h2>
   <div class="muted" style="margin-bottom:8px">כל הגמ"חים במקום אחד – השאלה, עזרה, חלוקות לפני החגים וחסד בין שכנים 💙</div>
   ${adm&&P.length?`<div class="card" style="border:2px solid #f59e0b"><h3>⏳ ממתינים לאישור (${P.length})</h3>${P.map(g=>gcRow(g,1)).join('')}</div>`:''}
@@ -1209,7 +1209,7 @@ function guideV(){return `<h2>📘 מה יש באפליקציה?</h2><button cla
 function guideHome(){const n=U.tipOpen||0;if(n>25||U.guideX)return'';return `<div class="card" style="background:linear-gradient(135deg,#eef4ff,#fff);border:1.5px solid #c7d7f5;cursor:pointer" onclick="go('guide')"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.8rem">📘</span><div style="flex:1"><b>חדשים כאן? הכירו את כל מה שיש</b><div class="muted" style="font-size:.85rem">הקהילה החיה, חיפוש מניינים, תזכורות, תהילים מחולק, גמ"חים ועוד</div></div><button class="btn ghost sm" style="flex:none" onclick="event.stopPropagation();U.guideX=1;saveU();render()">✕</button></div></div>`}
 
 /* ===== 🔄 עדכון גרסה – לכל המשתמשים. טוען את הגרסה הכי חדשה ישר מהשרת (עוקף את זיכרון המטמון) ===== */
-const APP_V='ashreichem-v205';
+const APP_V='ashreichem-v206';
 async function verLatest(){try{const r=await fetch('sw.js?nc='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const C='([^']+)'/);return m?m[1]:''}catch(e){return''}}
 async function appUpdate(){toast('🔄 בודק אם יש גרסה חדשה…');const L=await verLatest();
   if(L&&L===APP_V){modal(`<div style="text-align:center;font-size:2.4rem">✅</div><div style="text-align:center;margin:8px 0">יש לכם כבר את הגרסה הכי חדשה!</div><div class="muted" style="text-align:center;font-size:.85rem">גרסה ${APP_V.replace(/\D+/,'')}</div><button class="btn ghost" style="width:100%;margin-top:10px" onclick="appReload()">🔄 לרענן בכל זאת</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal()">סגירה</button>`,'עדכון גרסה');return}
@@ -1669,7 +1669,7 @@ function shLocGo(){if(!navigator.geolocation)return toast('הטלפון לא מ�
   e=>modal(`<div style="text-align:center;font-size:2.2rem">📍</div><div style="margin:8px 0 12px">לא הצלחנו לאתר את המיקום.</div><div class="muted">1) בדקו שהמיקום בטלפון דלוק (מושכים את התפריט מלמעלה ← 📍 מיקום).<br>2) אם חסמתם בעבר – הגדרות הטלפון ← אפליקציות ← אשריכם ישראל (או Chrome) ← הרשאות ← מיקום ← "אפשר".<br>3) לוחצים שוב "הכי קרובים".</div><button class="btn" style="width:100%;margin-top:10px" onclick="closeModal()">הבנתי</button>`,'המיקום כבוי'),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})}
 function shuls(){
   const q=(ST.q||'').trim();
-  const list=S.shuls.filter(inNh).filter(s=>!q||(s.name+s.address+s.nh+s.nusach).includes(q))
+  const list=S.shuls.filter(inNh).filter(s=>!q||txtHas([s.name,s.address,s.nh,s.nusach,s.gabbai,...(s.gabbaim||[]).map(g=>g.name)].join(' '),q))
     .sort(shSortFn());
   const so=U.shSort||'pop';let lastNh=null;
   const dp=ROLE?.type==='admin'?dupPairs().length:0;
@@ -3830,7 +3830,7 @@ function ngMatch(ph){const d=(ph||'').replace(/\D/g,'').replace(/^972/,'0');if(d
   const m=(S.ibAll||[]).find(x=>x.sid&&(x.phone||'').replace(/\D/g,'').replace(/^972/,'0')===d);return m?m.sid:null}
 async function ngPaste(){try{const t=await navigator.clipboard.readText();if(t){ngKeep();window._ng.phone=t.trim();const sid=ngMatch(t);if(sid&&!window._ng.sid)window._ng.sid=sid;ngOpen()}}catch(e){toast('לחיצה ארוכה בשדה ← הדבקה')}}
 function ngOpen(){const N=window._ng||(window._ng={sid:'',q:'',name:'',phone:'',mode:'add'});const all=(ALLSH||S.shuls).slice().sort((a,b)=>String(a.name).localeCompare(b.name,'he'));
-  const q=(N.q||'').trim(),L=q?all.filter(x=>(x.name+' '+(x.nh||'')+' '+(x.address||'')).includes(q)).slice(0,8):[],sh=N.sid&&shul(N.sid);
+  const q=(N.q||'').trim(),L=q?all.filter(x=>txtHas(x.name+' '+(x.nh||'')+' '+(x.address||''),q)).slice(0,8):[],sh=N.sid&&shul(N.sid);
   modal(`  <label class="f">📞 טלפון של הגבאי</label><div style="display:flex;gap:6px"><input class="inp" style="flex:1;font-size:1.2rem;direction:ltr;text-align:right" id="ngP" inputmode="tel" maxlength="15" value="${esc(N.phone)}" placeholder="05X-XXXXXXX" oninput="window._ng.phone=this.value;const w=$('#ngW');if(w)w.innerHTML=ngWarn(this.value);const sid=ngMatch(this.value);if(sid&&!window._ng.sid){ngKeep();window._ng.sid=sid;ngOpen()}"><button class="btn sec" style="flex:none" onclick="ngPaste()">📋 הדבקה</button></div><div id="ngW">${ngWarn(N.phone)}</div>
   <label class="f">👤 שם הגבאי (יופיע בהודעה)</label><input class="inp" id="ngN" maxlength="40" value="${esc(N.name)}" placeholder="למשל: הרב משה כהן">
   <label class="f">🕍 בית הכנסת <span class="muted" style="font-weight:400">(לא חובה)</span></label>${sh?`<div class="row"><div class="main"><b>${esc(sh.name)}</b><span class="muted">${esc(sh.nh||'')}${gabPh(sh)?' · גבאי נוכחי: '+esc((gabPh(sh).name||'')+' '+gabPh(sh).phone):''}</span></div><button class="btn ghost sm" onclick="ngKeep();window._ng.sid='';ngOpen()">החלפה</button></div>`
@@ -3910,6 +3910,9 @@ function mapV(){setTimeout(mapInit,30);const L=S.shuls.filter(inNh);
   <div class="map-wrap"><div id="shMap"></div><button class="map-me" onclick="mapMe()">📍 איפה אני?</button></div>
   <div id="mapList"></div>`}
 const _mk={};
+/* 🔎 חיפוש סלחני: בלי גרשיים/מרכאות/מקפים, אותיות סופיות כרגילות, כל מילה בנפרד (חבד = חב"ד) */
+function txtNorm(t){return String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/["'״׳`´‘’“”.,()\-–־]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ').toLowerCase().replace(/\s+/g,' ').trim()}
+function txtHas(hay,q){const h=txtNorm(hay),hs=h.replace(/ /g,'');return txtNorm(q).split(' ').filter(Boolean).every(w=>h.includes(w)||hs.includes(w))}
 function mapFind(q,go2){q=String(q||'').trim();if(q.length<2)return;const x=S.shuls.filter(inNh).find(s=>s.name===q)||(go2?S.shuls.filter(inNh).find(s=>s.name.includes(q)):null);if(!x)return;
   const ll=shulLL(x);if(ll&&_map&&_mk[x.id]){_map.flyTo(ll,17);setTimeout(()=>_mk[x.id].openPopup(),700);$('#mapQ').blur();return}
   if((REAL_ROLE||ROLE)?.type==='admin'){mapPick(x.id);return}
